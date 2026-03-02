@@ -99,7 +99,6 @@
           {
             "group": "Utilities",
             "pages": [
-              "api/stylesheet",
               "api/vars"
             ]
           }
