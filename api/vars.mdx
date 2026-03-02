@@ -1,0 +1,299 @@
+---
+title: 'vars'
+description: 'CSS variable utility for dynamic styling (deprecated)'
+icon: 'code'
+---
+
+<Warning>
+  This utility is deprecated. Use `useUnstableNativeVariable` from `react-native-css` instead, or use Tailwind's CSS variable syntax with the `className` prop.
+</Warning>
+
+## Overview
+
+The `vars` utility was used to create and manage CSS variables in React Native applications. It has been deprecated in favor of more stable and performant alternatives.
+
+## Migration
+
+There are two recommended migration paths:
+
+### Option 1: Use useUnstableNativeVariable (Recommended)
+
+```tsx
+import { useUnstableNativeVariable } from 'react-native-css';
+import { View } from 'react-native';
+
+function MyComponent() {
+  const [vars, setVars] = useUnstableNativeVariable({
+    primary: '#3b82f6',
+    secondary: '#8b5cf6',
+  });
+
+  return (
+    <View 
+      style={vars}
+      className="bg-[--primary] text-[--secondary]"
+    />
+  );
+}
+```
+
+### Option 2: Use Tailwind CSS Variables Directly
+
+Define variables in your CSS and reference them in your classes:
+
+```css global.css
+@theme {
+  --color-primary: #3b82f6;
+  --color-secondary: #8b5cf6;
+}
+```
+
+```tsx
+import { View, Text } from 'react-native';
+
+function MyComponent() {
+  return (
+    <View className="bg-primary">
+      <Text className="text-secondary">Hello</Text>
+    </View>
+  );
+}
+```
+
+## API Reference (Deprecated)
+
+### Import
+
+```tsx
+import { vars } from 'nativewind';
+```
+
+<Note>
+  The `vars` utility is re-exported from `react-native-css` and has been marked as deprecated in NativeWind v5.
+</Note>
+
+### Type Signature
+
+```tsx
+function vars(variables: Record<string, string | number>): StyleProp<ViewStyle>;
+```
+
+### Parameters
+
+<ParamField path="variables" type="Record<string, string | number>" required>
+  An object containing CSS variable names and their values.
+  
+  - Keys should be valid CSS variable names (without the `--` prefix)
+  - Values can be strings or numbers
+  - String values are used as-is
+  - Number values are converted to appropriate units
+</ParamField>
+
+### Returns
+
+<ResponseField name="return" type="StyleProp<ViewStyle>">
+  A style object that can be passed to the `style` prop of React Native components.
+  
+  This object contains the CSS variables in a format compatible with React Native's styling system.
+</ResponseField>
+
+## Examples
+
+<CodeGroup>
+
+```tsx Basic Usage (Deprecated)
+import { vars } from 'nativewind';
+import { View, Text } from 'react-native';
+
+function Card() {
+  const cardVars = vars({
+    'card-bg': '#ffffff',
+    'card-padding': 16,
+  });
+
+  return (
+    <View 
+      style={cardVars}
+      className="bg-[--card-bg] p-[--card-padding]"
+    >
+      <Text>Card Content</Text>
+    </View>
+  );
+}
+```
+
+```tsx Dynamic Variables (Deprecated)
+import { vars } from 'nativewind';
+import { useState } from 'react';
+import { View, Pressable, Text } from 'react-native';
+
+function DynamicTheme() {
+  const [theme, setTheme] = useState('light');
+  
+  const themeVars = vars({
+    bg: theme === 'light' ? '#ffffff' : '#1f2937',
+    text: theme === 'light' ? '#000000' : '#ffffff',
+  });
+
+  return (
+    <View 
+      style={themeVars}
+      className="bg-[--bg] p-4"
+    >
+      <Text className="text-[--text]">Dynamic Theme</Text>
+      <Pressable onPress={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
+        <Text>Toggle</Text>
+      </Pressable>
+    </View>
+  );
+}
+```
+
+```tsx Migrated to useUnstableNativeVariable
+import { useUnstableNativeVariable } from 'react-native-css';
+import { View, Text } from 'react-native';
+
+function ModernCard() {
+  const [cardVars] = useUnstableNativeVariable({
+    'card-bg': '#ffffff',
+    'card-padding': 16,
+    'card-radius': 8,
+  });
+
+  return (
+    <View 
+      style={cardVars}
+      className="bg-[--card-bg] p-[--card-padding] rounded-[--card-radius]"
+    >
+      <Text>Modern Card Content</Text>
+    </View>
+  );
+}
+```
+
+```tsx Migrated to Tailwind Theme
+// Define in your tailwind.config.js or CSS file
+// @theme {
+//   --color-card-bg: #ffffff;
+//   --spacing-card: 16px;
+// }
+
+import { View, Text } from 'react-native';
+
+function ThemeCard() {
+  return (
+    <View className="bg-card-bg p-card rounded-lg">
+      <Text>Card using Tailwind theme variables</Text>
+    </View>
+  );
+}
+```
+
+</CodeGroup>
+
+## Why Was It Deprecated?
+
+The `vars` utility was deprecated for several reasons:
+
+1. **Performance**: CSS variables defined in Tailwind's theme configuration are processed at build time, resulting in better runtime performance
+
+2. **Type Safety**: Theme variables in Tailwind config provide better TypeScript integration and autocomplete support
+
+3. **Consistency**: Using Tailwind's theme system maintains consistency across your entire application
+
+4. **Maintenance**: The `react-native-css` package provides more stable alternatives like `useUnstableNativeVariable` for runtime variable management
+
+## Best Practices
+
+<Note>
+  For static values, always prefer Tailwind theme configuration over runtime CSS variables.
+</Note>
+
+### When to Use Runtime Variables
+
+Only use runtime CSS variables (via `useUnstableNativeVariable`) when:
+
+- Values change based on user interaction
+- Values are computed dynamically from props or state
+- You need to animate between different variable values
+
+### When to Use Theme Configuration
+
+Use Tailwind theme configuration for:
+
+- Brand colors and design tokens
+- Spacing scales and typography
+- Any values that don't change at runtime
+- Values shared across multiple components
+
+## Migration Example
+
+<CodeGroup>
+
+```tsx Before (Deprecated)
+import { vars } from 'nativewind';
+import { View, Text } from 'react-native';
+
+function ProductCard({ product }) {
+  const cardVars = vars({
+    'border-color': product.featured ? '#3b82f6' : '#e5e7eb',
+    'bg-color': '#ffffff',
+  });
+
+  return (
+    <View 
+      style={cardVars}
+      className="border-[--border-color] bg-[--bg-color] p-4"
+    >
+      <Text>{product.name}</Text>
+    </View>
+  );
+}
+```
+
+```tsx After (Recommended)
+import { View, Text } from 'react-native';
+
+function ProductCard({ product }) {
+  return (
+    <View 
+      className={`
+        p-4 bg-white
+        ${product.featured ? 'border-blue-500' : 'border-gray-200'}
+      `}
+    >
+      <Text>{product.name}</Text>
+    </View>
+  );
+}
+```
+
+```tsx After (Runtime Variables)
+import { useUnstableNativeVariable } from 'react-native-css';
+import { View, Text } from 'react-native';
+
+function AnimatedCard({ isActive }) {
+  const [cardVars, setCardVars] = useUnstableNativeVariable({
+    'border-color': isActive ? '#3b82f6' : '#e5e7eb',
+    'scale': isActive ? 1.05 : 1,
+  });
+
+  return (
+    <View 
+      style={cardVars}
+      className="border-[--border-color] scale-[--scale] p-4 bg-white"
+    >
+      <Text>Animated Card</Text>
+    </View>
+  );
+}
+```
+
+</CodeGroup>
+
+## Related
+
+- [useUnstableNativeVariable Documentation](https://react-native-css.org/docs/api/use-unstable-native-variable)
+- [Tailwind CSS Theme Configuration](https://tailwindcss.com/docs/theme)
+- [NativeWind Theming](/core-concepts/theming)
+- [CSS Variables in Tailwind](https://tailwindcss.com/docs/customizing-colors#using-css-variables)

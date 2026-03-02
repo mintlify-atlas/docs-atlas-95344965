@@ -1,0 +1,536 @@
+---
+title: "Responsive design"
+description: "Build adaptive layouts with breakpoints and container queries in NativeWind"
+keywords: ['responsive', 'breakpoints', 'media queries', 'container queries', 'adaptive layout']
+icon: "mobile"
+---
+
+## Overview
+
+NativeWind brings Tailwind's responsive design system to React Native, allowing you to create layouts that adapt to different screen sizes, orientations, and device types.
+
+## Breakpoint system
+
+NativeWind uses Tailwind's default breakpoint system, which applies styles at different screen widths:
+
+| Breakpoint | Min width | Typical device |
+|------------|-----------|----------------|
+| `sm` | 640px | Large phones (landscape) |
+| `md` | 768px | Tablets (portrait) |
+| `lg` | 1024px | Tablets (landscape), small laptops |
+| `xl` | 1280px | Laptops, desktops |
+| `2xl` | 1536px | Large desktops |
+
+### Mobile-first approach
+
+NativeWind follows a mobile-first methodology. Styles without breakpoint prefixes apply to all screen sizes, while breakpoint prefixes apply styles at that breakpoint and above:
+
+```tsx
+import { View, Text } from 'react-native';
+
+export default function ResponsiveLayout() {
+  return (
+    <View className="p-4 md:p-6 lg:p-8">
+      <Text className="text-lg md:text-xl lg:text-2xl">
+        Text size adapts to screen width
+      </Text>
+    </View>
+  );
+}
+```
+
+<Info>
+  In the example above, `p-4` applies on all screens, `md:p-6` applies at 768px and above, and `lg:p-8` applies at 1024px and above.
+</Info>
+
+## Common responsive patterns
+
+### Responsive layouts
+
+Create layouts that stack on mobile and display side-by-side on larger screens:
+
+<Tabs>
+  <Tab title="Stack to row">
+    ```tsx
+    <View className="flex-col md:flex-row gap-4">
+      <View className="flex-1 bg-blue-500 p-4 rounded-lg">
+        <Text className="text-white">Panel 1</Text>
+      </View>
+      <View className="flex-1 bg-green-500 p-4 rounded-lg">
+        <Text className="text-white">Panel 2</Text>
+      </View>
+    </View>
+    ```
+  </Tab>
+  
+  <Tab title="Responsive grid">
+    ```tsx
+    <View className="flex-row flex-wrap gap-4">
+      <View className="w-full sm:w-1/2 lg:w-1/3 bg-purple-500 p-4 rounded-lg">
+        <Text className="text-white">Item 1</Text>
+      </View>
+      <View className="w-full sm:w-1/2 lg:w-1/3 bg-purple-500 p-4 rounded-lg">
+        <Text className="text-white">Item 2</Text>
+      </View>
+      <View className="w-full sm:w-1/2 lg:w-1/3 bg-purple-500 p-4 rounded-lg">
+        <Text className="text-white">Item 3</Text>
+      </View>
+    </View>
+    ```
+  </Tab>
+  
+  <Tab title="Adaptive spacing">
+    ```tsx
+    <View className="px-4 sm:px-6 md:px-8 lg:px-12">
+      <View className="max-w-screen-lg mx-auto">
+        <Text className="text-xl md:text-2xl lg:text-3xl">
+          Centered content with responsive spacing
+        </Text>
+      </View>
+    </View>
+    ```
+  </Tab>
+</Tabs>
+
+### Responsive typography
+
+Adjust text sizes, weights, and spacing based on screen size:
+
+```tsx
+<View className="p-4 md:p-8">
+  <Text className="text-2xl md:text-3xl lg:text-4xl font-bold mb-2 md:mb-4">
+    Responsive Heading
+  </Text>
+  <Text className="text-sm md:text-base lg:text-lg text-gray-600 leading-6 md:leading-7">
+    Body text that scales appropriately for different screen sizes,
+    maintaining readability across devices.
+  </Text>
+</View>
+```
+
+### Hide and show elements
+
+Show or hide elements at specific breakpoints:
+
+<CodeGroup>
+
+```tsx show-on-large.tsx
+// Hidden on mobile, visible on tablets and up
+<View className="hidden md:flex">
+  <Text>This appears only on tablets and larger</Text>
+</View>
+```
+
+```tsx show-on-mobile.tsx
+// Visible on mobile, hidden on tablets and up
+<View className="flex md:hidden">
+  <Text>This appears only on mobile</Text>
+</View>
+```
+
+```tsx breakpoint-specific.tsx
+// Different content for different breakpoints
+<>
+  <View className="flex sm:hidden">
+    <Text>Mobile menu icon</Text>
+  </View>
+  <View className="hidden sm:flex">
+    <Text>Full navigation menu</Text>
+  </View>
+</>
+```
+
+</CodeGroup>
+
+## Container queries
+
+NativeWind supports container queries, allowing components to respond to their parent container's size rather than the viewport:
+
+### Setting up containers
+
+Mark an element as a container using the `@container` directive:
+
+```tsx
+<View className="@container">
+  <View className="p-4 @lg:p-8">
+    <Text className="text-base @lg:text-xl">
+      This text size responds to the container, not the viewport
+    </Text>
+  </View>
+</View>
+```
+
+### Container query breakpoints
+
+Container queries use the `@` prefix:
+
+| Container | Min width |
+|-----------|----------|
+| `@sm` | 384px |
+| `@md` | 448px |
+| `@lg` | 512px |
+| `@xl` | 576px |
+| `@2xl` | 672px |
+
+### Practical example
+
+```tsx
+function ProductCard({ featured }) {
+  return (
+    <View className="@container bg-white dark:bg-gray-800 rounded-xl p-4">
+      <View className="flex-col @md:flex-row gap-4">
+        <View className="w-full @md:w-1/3">
+          <Image
+            source={{ uri: 'https://via.placeholder.com/300' }}
+            className="w-full h-48 @md:h-full rounded-lg"
+          />
+        </View>
+        <View className="flex-1">
+          <Text className="text-lg @md:text-xl font-bold text-gray-900 dark:text-white">
+            Product Title
+          </Text>
+          <Text className="text-sm @md:text-base text-gray-600 dark:text-gray-300 mt-2">
+            Product description that adapts to container size
+          </Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+```
+
+<Warning>
+  Container type queries (`container-type`) and style-based container queries are not supported in React Native.
+</Warning>
+
+## Orientation queries
+
+Respond to device orientation changes:
+
+```tsx
+<View className="p-4 portrait:flex-col landscape:flex-row gap-4">
+  <View className="flex-1 bg-blue-500 p-6 rounded-lg">
+    <Text className="text-white text-center">Panel 1</Text>
+  </View>
+  <View className="flex-1 bg-green-500 p-6 rounded-lg">
+    <Text className="text-white text-center">Panel 2</Text>
+  </View>
+</View>
+```
+
+## Platform-aware responsive design
+
+Combine breakpoints with platform variants for precise control:
+
+```tsx
+<View className="p-4 md:p-8 native:max-w-full web:max-w-screen-lg web:mx-auto">
+  <Text className="text-xl md:text-2xl ios:font-['System'] android:font-['SystemAndroid']">
+    Platform and size-aware styling
+  </Text>
+</View>
+```
+
+## Building responsive components
+
+Create reusable components that adapt to different contexts:
+
+<Steps>
+  <Step title="Define mobile-first base styles">
+    Start with styles that work well on the smallest screens:
+    
+    ```tsx
+    function Card({ children, title }) {
+      return (
+        <View className="bg-white rounded-lg p-4 shadow-md">
+          <Text className="text-lg font-bold mb-2">
+            {title}
+          </Text>
+          <View>{children}</View>
+        </View>
+      );
+    }
+    ```
+  </Step>
+  
+  <Step title="Add breakpoint-specific enhancements">
+    Layer on responsive styles for larger screens:
+    
+    ```tsx
+    function Card({ children, title }) {
+      return (
+        <View className="bg-white rounded-lg p-4 md:p-6 lg:p-8 shadow-md md:shadow-lg">
+          <Text className="text-lg md:text-xl lg:text-2xl font-bold mb-2 md:mb-4">
+            {title}
+          </Text>
+          <View>{children}</View>
+        </View>
+      );
+    }
+    ```
+  </Step>
+  
+  <Step title="Consider container queries for flexibility">
+    Make components truly reusable with container queries:
+    
+    ```tsx
+    function Card({ children, title }) {
+      return (
+        <View className="@container bg-white rounded-lg p-4 @md:p-6 @lg:p-8 shadow-md">
+          <Text className="text-lg @md:text-xl @lg:text-2xl font-bold mb-2 @md:mb-4">
+            {title}
+          </Text>
+          <View>{children}</View>
+        </View>
+      );
+    }
+    ```
+  </Step>
+  
+  <Step title="Test across devices and orientations">
+    Verify your component works well in all contexts:
+    
+    ```tsx
+    // Test in different container sizes
+    <View className="w-full">          {/* Mobile */}
+      <Card title="Full Width">Content</Card>
+    </View>
+    
+    <View className="w-96">           {/* Tablet */}
+      <Card title="Medium Width">Content</Card>
+    </View>
+    
+    <View className="w-full max-w-4xl"> {/* Desktop */}
+      <Card title="Large Width">Content</Card>
+    </View>
+    ```
+  </Step>
+</Steps>
+
+## Responsive images
+
+Handle images responsively with aspect ratios and sizing:
+
+<CodeGroup>
+
+```tsx responsive-image.tsx
+<View className="w-full aspect-video md:aspect-[4/3] lg:aspect-square">
+  <Image
+    source={{ uri: 'https://via.placeholder.com/800x600' }}
+    className="w-full h-full rounded-lg"
+    resizeMode="cover"
+  />
+</View>
+```
+
+```tsx image-grid.tsx
+<View className="flex-row flex-wrap gap-2 md:gap-4">
+  <View className="w-[calc(50%-0.25rem)] md:w-[calc(33.333%-0.667rem)] aspect-square">
+    <Image
+      source={{ uri: 'https://via.placeholder.com/400' }}
+      className="w-full h-full rounded-lg"
+      resizeMode="cover"
+    />
+  </View>
+  {/* Repeat for other images */}
+</View>
+```
+
+```tsx hero-image.tsx
+<View className="w-full h-64 md:h-96 lg:h-[32rem]">
+  <Image
+    source={{ uri: 'https://via.placeholder.com/1200x800' }}
+    className="w-full h-full"
+    resizeMode="cover"
+  />
+  <View className="absolute inset-0 justify-center items-center bg-black/40">
+    <Text className="text-white text-2xl md:text-4xl lg:text-5xl font-bold">
+      Hero Title
+    </Text>
+  </View>
+</View>
+```
+
+</CodeGroup>
+
+## Testing responsive designs
+
+Test your responsive layouts thoroughly:
+
+<AccordionGroup>
+  <Accordion title="Device testing" icon="mobile">
+    Test on actual devices in both orientations:
+    
+    - Small phones (iPhone SE, small Android phones)
+    - Standard phones (iPhone 14, Pixel 6)
+    - Large phones (iPhone 14 Pro Max, Pixel 6 Pro)
+    - Tablets (iPad, Android tablets)
+    - Foldable devices (Galaxy Z Fold)
+  </Accordion>
+  
+  <Accordion title="Simulator testing" icon="window">
+    Use device simulators with various configurations:
+    
+    ```bash
+    # iOS Simulator - different devices
+    npx expo start --ios
+    # Select different device types from simulator menu
+    
+    # Android Emulator - various screen sizes
+    npx expo start --android
+    ```
+  </Accordion>
+  
+  <Accordion title="Web responsive testing" icon="browser">
+    When testing web builds, use browser dev tools:
+    
+    ```bash
+    npx expo start --web
+    # Open browser dev tools
+    # Toggle device toolbar (Cmd+Shift+M / Ctrl+Shift+M)
+    # Test different viewport sizes
+    ```
+  </Accordion>
+  
+  <Accordion title="Dynamic testing" icon="arrows-rotate">
+    Test dynamic scenarios:
+    
+    - Rotating devices between portrait and landscape
+    - Split-screen multitasking (iPad, Android)
+    - Resizing windows (web)
+    - Different text size settings (accessibility)
+  </Accordion>
+</AccordionGroup>
+
+## Best practices
+
+<Tip>
+  Start with a mobile design and progressively enhance for larger screens. This ensures your app works well on the most common device types.
+</Tip>
+
+### Design principles
+
+1. **Mobile-first thinking**: Design for the smallest screen first
+2. **Touch targets**: Ensure buttons are at least 44x44 points on all screen sizes
+3. **Readable text**: Maintain appropriate text sizes (minimum 16px body text)
+4. **Generous spacing**: Provide adequate padding and margins, especially on mobile
+5. **Content priority**: Most important content should be visible on small screens
+
+### Performance considerations
+
+<Warning>
+  Avoid excessive breakpoint variants that could bloat your stylesheet. Use them strategically where layout changes are necessary.
+</Warning>
+
+```tsx
+// Good: Strategic use of breakpoints
+<View className="p-4 md:p-8 flex-col md:flex-row">
+  <Text className="text-lg md:text-xl">Content</Text>
+</View>
+
+// Avoid: Excessive breakpoint variants
+<View className="p-4 sm:p-5 md:p-6 lg:p-7 xl:p-8 2xl:p-9">
+  <Text className="text-base sm:text-lg md:text-xl lg:text-2xl xl:text-3xl">Content</Text>
+</View>
+```
+
+### Accessibility in responsive design
+
+Ensure your responsive layouts remain accessible:
+
+- Maintain focus order that makes sense on all screen sizes
+- Ensure interactive elements remain easily tappable
+- Test with screen readers on different devices
+- Respect user font size preferences
+- Provide sufficient color contrast at all sizes
+
+## Common responsive patterns
+
+### Sidebar layout
+
+```tsx
+<View className="flex-col lg:flex-row">
+  {/* Sidebar - full width on mobile, fixed width on desktop */}
+  <View className="w-full lg:w-64 bg-gray-100 dark:bg-gray-800 p-4">
+    <Text className="font-bold mb-4">Navigation</Text>
+    {/* Navigation items */}
+  </View>
+  
+  {/* Main content */}
+  <View className="flex-1 p-4 md:p-8">
+    <Text className="text-2xl md:text-3xl font-bold mb-4">
+      Main Content
+    </Text>
+    {/* Content */}
+  </View>
+</View>
+```
+
+### Card grid
+
+```tsx
+<View className="flex-row flex-wrap gap-4">
+  {items.map((item) => (
+    <View
+      key={item.id}
+      className="w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.667rem)] bg-white rounded-xl p-4 shadow-md"
+    >
+      <Text className="text-lg font-bold">{item.title}</Text>
+      <Text className="text-gray-600 mt-2">{item.description}</Text>
+    </View>
+  ))}
+</View>
+```
+
+### Dashboard layout
+
+```tsx
+<View className="flex-1 p-4 md:p-8">
+  {/* Header */}
+  <View className="mb-6 md:mb-8">
+    <Text className="text-2xl md:text-3xl lg:text-4xl font-bold">
+      Dashboard
+    </Text>
+  </View>
+  
+  {/* Stats grid */}
+  <View className="flex-row flex-wrap gap-4 mb-6">
+    <View className="w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.75rem)] bg-white rounded-xl p-6">
+      <Text className="text-4xl font-bold text-blue-500">1,234</Text>
+      <Text className="text-gray-600 mt-2">Total Users</Text>
+    </View>
+    {/* More stat cards */}
+  </View>
+  
+  {/* Main content */}
+  <View className="flex-col lg:flex-row gap-4">
+    <View className="flex-1 bg-white rounded-xl p-6">
+      <Text className="text-xl font-bold mb-4">Recent Activity</Text>
+      {/* Activity list */}
+    </View>
+    <View className="w-full lg:w-80 bg-white rounded-xl p-6">
+      <Text className="text-xl font-bold mb-4">Quick Actions</Text>
+      {/* Action buttons */}
+    </View>
+  </View>
+</View>
+```
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Styling" icon="paintbrush" href="/core-concepts/styling">
+    Learn the fundamentals of styling with NativeWind
+  </Card>
+  
+  <Card title="Theming" icon="palette" href="/core-concepts/theming">
+    Create consistent themes across screen sizes
+  </Card>
+  
+  <Card title="Custom styles" icon="wand-magic-sparkles" href="/guides/custom-styles">
+    Build custom utilities for responsive design
+  </Card>
+  
+  <Card title="Animations" icon="sparkles" href="/customization/animations">
+    Add responsive animations to your layouts
+  </Card>
+</CardGroup>

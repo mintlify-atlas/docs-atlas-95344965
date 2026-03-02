@@ -1,0 +1,171 @@
+---
+title: "Platform Support Overview"
+description: "NativeWind works across all React Native platforms with optimized styling for each"
+---
+
+## Cross-Platform Styling Made Simple
+
+NativeWind brings the power of Tailwind CSS to React Native, delivering a consistent styling experience across iOS, Android, and Web. The library automatically uses the best style engine for each platform, ensuring optimal performance and native feel.
+
+## Supported Platforms
+
+NativeWind v5 supports all major React Native platforms with platform-specific optimizations:
+
+<CardGroup cols={3}>
+  <Card title="iOS" icon="apple">
+    Native iOS styling with full support for platform-specific features
+  </Card>
+  <Card title="Android" icon="android">
+    Optimized Android rendering with native performance
+  </Card>
+  <Card title="Web" icon="globe">
+    CSS-based styling for React Native Web applications
+  </Card>
+</CardGroup>
+
+## How It Works
+
+NativeWind processes styles during your application's build step and uses a minimal runtime to apply reactive styles:
+
+<Steps>
+  <Step title="Build-time Processing">
+    Styles are compiled during the build step using the Tailwind CSS compiler, ensuring zero runtime overhead for static styles.
+  </Step>
+  <Step title="Platform Detection">
+    NativeWind automatically detects your target platform and uses the appropriate style engine:
+    - **Native platforms (iOS/Android)**: `StyleSheet.create` from React Native
+    - **Web platform**: CSS StyleSheets for optimal browser performance
+  </Step>
+  <Step title="Minimal Runtime">
+    A lightweight runtime handles reactive styles like dark mode, orientation changes, and responsive breakpoints.
+  </Step>
+</Steps>
+
+## Key Features Across All Platforms
+
+NativeWind provides consistent feature support across platforms:
+
+### Styling Features
+
+- **Tailwind CSS Utilities**: Full access to Tailwind's utility classes
+- **Dark Mode**: Automatic dark mode support with `dark:` modifier
+- **Responsive Design**: Media queries and breakpoints
+- **Arbitrary Classes**: Use custom values with `[value]` syntax
+- **CSS Variables**: Custom properties for dynamic theming
+
+### Advanced Features
+
+<AccordionGroup>
+  <Accordion title="Animations & Transitions">
+    NativeWind supports animations and transitions across all platforms. On native platforms, animations are powered by React Native's Animated API, while web uses CSS animations.
+    
+    ```jsx
+    <View className="transition-all duration-300 ease-in-out">
+      <Text className="animate-pulse">Animating text</Text>
+    </View>
+    ```
+  </Accordion>
+  
+  <Accordion title="Pseudo Classes">
+    Interactive pseudo classes work on compatible components:
+    - `hover:` - Hover states (Web and some native components)
+    - `focus:` - Focus states
+    - `active:` - Active/pressed states
+    
+    ```jsx
+    <Pressable className="bg-blue-500 active:bg-blue-700">
+      <Text>Press me</Text>
+    </Pressable>
+    ```
+  </Accordion>
+  
+  <Accordion title="Container Queries">
+    Container queries allow you to style components based on their parent's size:
+    
+    ```jsx
+    <View className="@container">
+      <Text className="@sm:text-lg @md:text-xl">Responsive text</Text>
+    </View>
+    ```
+    
+    <Note>Style-based container queries are not currently supported.</Note>
+  </Accordion>
+  
+  <Accordion title="Parent State Modifiers">
+    Use `group` and `group/<name>` syntax to style children based on parent state:
+    
+    ```jsx
+    <Pressable className="group">
+      <Text className="group-active:text-blue-500">Child responds to parent</Text>
+    </Pressable>
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Setup by Platform
+
+Choose your development environment to get started:
+
+<CardGroup cols={2}>
+  <Card title="Expo" icon="rocket" href="/platforms/expo">
+    Recommended for most projects. Quick setup with Expo SDK 54+
+  </Card>
+  <Card title="React Native CLI" icon="terminal" href="/platforms/react-native-cli">
+    For projects using React Native CLI or brownfield apps
+  </Card>
+  <Card title="React Native Web" icon="globe" href="/platforms/web">
+    Add web support to your React Native application
+  </Card>
+</CardGroup>
+
+## Platform-Specific Considerations
+
+<Warning>
+  While NativeWind aims for consistency across platforms, some features may have platform-specific behavior:
+  
+  - **Shadows**: Use `elevation-*` on Android for better shadow support
+  - **Fonts**: Font families must be available on the target platform
+  - **Safe Areas**: Use `tailwindcss-safe-area` plugin for device-specific padding
+</Warning>
+
+## Requirements
+
+All platforms require:
+
+- **Node.js**: Version 20 or higher
+- **Tailwind CSS**: Version 4.1.11 or higher
+- **react-native-css**: Version 3.0.1 or higher
+- **React**: Version 19.1.0 or higher
+- **React Native**: Version 0.81.4 or higher
+
+<Note>
+  NativeWind v5 is currently in preview. For production apps, you may want to use [NativeWind v4.1](https://nativewind.dev).
+</Note>
+
+## Quick Start
+
+The fastest way to get started with NativeWind:
+
+```bash
+# Create new Expo project with NativeWind v4.1
+npx rn-new@latest --nativewind
+
+# Or for NativeWind v5 (preview)
+npx rn-new@next --nativewind
+```
+
+This creates a pre-configured project ready to use on all platforms.
+
+## Next Steps
+
+<Steps>
+  <Step title="Choose Your Platform">
+    Select your development environment from the guides above
+  </Step>
+  <Step title="Configure Your Project">
+    Follow the platform-specific setup instructions
+  </Step>
+  <Step title="Start Styling">
+    Begin using Tailwind classes in your React Native components
+  </Step>
+</Steps>

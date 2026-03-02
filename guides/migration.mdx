@@ -1,0 +1,492 @@
+---
+title: "Migration Guide"
+description: "Migrate between NativeWind versions and upgrade your project"
+---
+
+## Overview
+
+This guide helps you migrate between different versions of NativeWind. NativeWind has evolved significantly, with major changes between v2, v4, and v5.
+
+<Warning>
+NativeWind v5 is currently in preview. For production apps, use NativeWind v4.1, which is stable and fully supported.
+</Warning>
+
+## Version Overview
+
+<CardGroup cols={3}>
+  <Card title="v2 (Legacy)" icon="1">
+    Original version using custom runtime
+  </Card>
+  <Card title="v4.1 (Stable)" icon="check">
+    Current stable release with Tailwind CSS v3 support
+  </Card>
+  <Card title="v5 (Preview)" icon="flask">
+    Preview release with Tailwind CSS v4 support
+  </Card>
+</CardGroup>
+
+## Quick Start New Projects
+
+For new projects, use the quickstart templates:
+
+<CodeGroup>
+```bash Expo SDK 54 + NativeWind v4.1
+npx rn-new@latest --nativewind
+```
+
+```bash Expo SDK 54 + NativeWind v5 (Preview)
+npx rn-new@next --nativewind
+```
+
+```bash With Expo Router
+npx rn-new@latest --nativewind --expo-router
+```
+</CodeGroup>
+
+## Migrating from v2 to v4
+
+NativeWind v4 introduced significant changes to improve performance and compatibility.
+
+<Steps>
+  <Step title="Update dependencies">
+    Update to the latest v4 release:
+
+    ```bash
+    npm install nativewind@^4.1.23
+    npm install --save-dev tailwindcss@^3.4.0
+    ```
+
+    <Note>
+    v4 uses Tailwind CSS v3, while v5 uses Tailwind CSS v4
+    </Note>
+  </Step>
+
+  <Step title="Update configuration">
+    The configuration API changed in v4. Update your configs:
+
+    **Before (v2)**:
+    ```javascript tailwind.config.js
+    module.exports = {
+      content: ["./App.{js,jsx,ts,tsx}", "./src/**/*.{js,jsx,ts,tsx}"],
+      theme: {
+        extend: {},
+      },
+      plugins: [],
+    }
+    ```
+
+    **After (v4)**:
+    ```javascript tailwind.config.js
+    /** @type {import('tailwindcss').Config} */
+    module.exports = {
+      content: ["./App.{js,jsx,ts,tsx}", "./src/**/*.{js,jsx,ts,tsx}"],
+      presets: [require('nativewind/preset')],
+      theme: {
+        extend: {},
+      },
+      plugins: [],
+    }
+    ```
+  </Step>
+
+  <Step title="Update Metro config">
+    v4 requires Metro configuration:
+
+    ```javascript metro.config.js
+    const { getDefaultConfig } = require("expo/metro-config");
+    const { withNativeWind } = require('nativewind/metro');
+
+    const config = getDefaultConfig(__dirname);
+
+    module.exports = withNativeWind(config, { input: './global.css' });
+    ```
+  </Step>
+
+  <Step title="Create CSS entry file">
+    Create `global.css`:
+
+    ```css global.css
+    @tailwind base;
+    @tailwind components;
+    @tailwind utilities;
+    ```
+
+    Import it in your app entry:
+
+    ```tsx App.tsx
+    import "./global.css";
+    ```
+  </Step>
+
+  <Step title="Update hook usage">
+    Some hooks changed in v4:
+
+    **Before (v2)**:
+    ```tsx
+    import { useColorScheme } from 'nativewind';
+    ```
+
+    **After (v4)**:
+    ```tsx
+    import { useColorScheme } from 'react-native';
+    ```
+  </Step>
+
+  <Step title="Check for breaking changes">
+    Review the [v4 changelog](#v4-changelog) for breaking changes affecting your code.
+  </Step>
+</Steps>
+
+## Migrating from v4 to v5 (Preview)
+
+NativeWind v5 adopts Tailwind CSS v4's new CSS-first configuration system.
+
+<Warning>
+v5 is in preview and APIs may change. Only use for experimental projects.
+</Warning>
+
+<Steps>
+  <Step title="Update dependencies">
+    Install v5 preview and Tailwind CSS v4:
+
+    ```bash
+    npm install nativewind@next
+    npm install --save-dev tailwindcss@next @tailwindcss/postcss
+    npm install react-native-css@latest
+    ```
+
+    Check peer dependencies:
+    ```json package.json
+    {
+      "dependencies": {
+        "nativewind": "^5.0.0-preview.2",
+        "react-native-css": "^3.0.1"
+      },
+      "devDependencies": {
+        "tailwindcss": "^4.1.12",
+        "@tailwindcss/postcss": "^4.1.11"
+      }
+    }
+    ```
+  </Step>
+
+  <Step title="Migrate to CSS-based configuration">
+    **Remove** `tailwind.config.js` and **create** `global.css`:
+
+    **Before (v4 - tailwind.config.js)**:
+    ```javascript
+    module.exports = {
+      content: [...],
+      theme: {
+        extend: {
+          colors: {
+            primary: '#3b82f6',
+          },
+        },
+      },
+    }
+    ```
+
+    **After (v5 - global.css)**:
+    ```css global.css
+    @import "tailwindcss/theme.css" layer(theme);
+    @import "tailwindcss/preflight.css" layer(base);
+    @import "tailwindcss/utilities.css";
+    @import "nativewind/theme";
+
+    @theme {
+      --color-primary: #3b82f6;
+    }
+    ```
+  </Step>
+
+  <Step title="Update Metro config">
+    The Metro wrapper API is simpler in v5:
+
+    **Before (v4)**:
+    ```javascript metro.config.js
+    module.exports = withNativeWind(config, { input: './global.css' });
+    ```
+
+    **After (v5)**:
+    ```javascript metro.config.js
+    module.exports = withNativewind(config);
+    ```
+  </Step>
+
+  <Step title="Add PostCSS config">
+    Create `postcss.config.mjs`:
+
+    ```javascript postcss.config.mjs
+    export default {
+      plugins: {
+        '@tailwindcss/postcss': {},
+      },
+    };
+    ```
+  </Step>
+
+  <Step title="Update custom utilities">
+    Custom utilities now use CSS `@utility` directive:
+
+    **Before (v4 - tailwind.config.js)**:
+    ```javascript
+    module.exports = {
+      theme: {
+        extend: {
+          elevation: {
+            sm: 3,
+            md: 6,
+            lg: 8,
+          },
+        },
+      },
+    }
+    ```
+
+    **After (v5 - global.css)**:
+    ```css
+    @theme {
+      --elevation-sm: 3;
+      --elevation-md: 6;
+      --elevation-lg: 8;
+    }
+
+    @utility elevation-* {
+      -rn-elevation: --value(--elevation-*);
+    }
+    ```
+  </Step>
+
+  <Step title="Update plugin usage">
+    Plugins are now imported in CSS:
+
+    **Before (v4)**:
+    ```javascript tailwind.config.js
+    plugins: [require('tailwindcss-safe-area')]
+    ```
+
+    **After (v5)**:
+    ```css global.css
+    @import "tailwindcss-safe-area";
+    ```
+  </Step>
+</Steps>
+
+## Breaking Changes by Version
+
+### v4.1.23 (Latest Stable)
+
+<Accordion title="Changelog">
+  **Patch Changes**:
+  - Fixed incorrect template string in platformPath
+  - Updated dependencies: `react-native-css-interop@0.1.22`
+
+  **No breaking changes** - safe to upgrade from any v4.1.x version
+</Accordion>
+
+### v4.1.22
+
+<Accordion title="Changelog">
+  **Patch Changes**:
+  - Fixed building apps locally on Windows
+  - Fixed crash when `react-native-safe-area-context` is not installed
+  - Changed lightningcss to be a version range
+  - Updated dependencies: `react-native-css-interop@0.1.21`
+
+  **Migration**: If you rely on safe area utilities without having `react-native-safe-area-context` installed, this version now handles it gracefully.
+</Accordion>
+
+### v4.0.0
+
+<Accordion title="Major changes from v2">
+  **Breaking Changes**:
+  1. **Configuration**: Requires Metro and Babel setup
+  2. **Tailwind Config**: Must use nativewind preset
+  3. **CSS Entry**: Requires global.css import
+  4. **Hooks**: Some hooks moved to React Native core
+  5. **Build-time Processing**: Styles now compiled at build time
+
+  **Benefits**:
+  - Significantly better performance
+  - Smaller bundle size
+  - Better compatibility with React Native updates
+  - Support for all Tailwind features
+</Accordion>
+
+### v2.0.11 and Earlier
+
+<Accordion title="Legacy v2 changes">
+  **v2.0.11**: 
+  - Fixed useInteraction types
+  - Added missing flexBasis from flex-1
+
+  **v2.0.10**: 
+  - Fixed "unable to find styles" console warning
+
+  **v2.0.9**: 
+  - Fixed compiling styles during mode:transformOnly
+
+  **v2.0.8**: 
+  - Fixed cache invalidation for tailwind.config.js
+
+  **v2.0.7**: 
+  - Removed addExternalDependency from babel
+
+  **v2.0.6**: 
+  - Fixed null values when rendering styled children
+</Accordion>
+
+## Platform-Specific Migration
+
+### Expo Projects
+
+<Steps>
+  <Step title="Update Expo SDK">
+    Ensure you're on Expo SDK 54+:
+
+    ```bash
+    npx expo install expo@latest
+    ```
+  </Step>
+
+  <Step title="Update app.config.ts">
+    No specific NativeWind configuration needed in `app.config.ts`, but ensure you have:
+
+    ```typescript app.config.ts
+    export default ({ config }: ConfigContext): ExpoConfig => {
+      return {
+        ...config,
+        userInterfaceStyle: "automatic", // For dark mode support
+      };
+    };
+    ```
+  </Step>
+</Steps>
+
+### React Native CLI Projects
+
+<Steps>
+  <Step title="Update React Native">
+    ```bash
+    npx react-native upgrade
+    ```
+  </Step>
+
+  <Step title="Update Metro config">
+    ```javascript metro.config.js
+    const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
+    const { withNativewind } = require('nativewind/metro');
+
+    const config = getDefaultConfig(__dirname);
+    module.exports = withNativewind(config);
+    ```
+  </Step>
+</Steps>
+
+## Common Migration Issues
+
+<AccordionGroup>
+  <Accordion title="Styles not applying after migration">
+    **Solution**:
+    1. Clear Metro cache: `npx expo start --clear`
+    2. Verify `global.css` is imported in your app entry
+    3. Check Metro config includes `withNativewind`
+    4. Ensure all dependencies are correct versions
+  </Accordion>
+
+  <Accordion title="TypeScript errors after upgrade">
+    **Solution**:
+    1. Delete `nativewind-env.d.ts`
+    2. Restart Metro: `npx expo start --clear`
+    3. Restart TypeScript server in your IDE
+    4. Verify `nativewind-env.d.ts` is regenerated and included in `tsconfig.json`
+  </Accordion>
+
+  <Accordion title="Build failures after migration">
+    **Solution**:
+    1. Delete `node_modules` and lockfile
+    2. Run clean install: `npm ci` or `yarn install`
+    3. Clear all caches: `npx expo start --clear`
+    4. For iOS: `cd ios && pod install && cd ..`
+    5. Rebuild: `npx expo run:ios` or `npx expo run:android`
+  </Accordion>
+
+  <Accordion title="Custom theme not working (v4 to v5)">
+    **Solution**: Migrate theme configuration to CSS:
+
+    ```css global.css
+    @theme {
+      /* Your custom theme tokens */
+      --color-brand: #3b82f6;
+      --spacing-custom: 1.5rem;
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Testing After Migration
+
+Verify your migration was successful:
+
+<Steps>
+  <Step title="Visual inspection">
+    1. Run your app: `npm start`
+    2. Check all screens render correctly
+    3. Test dark mode if you use it
+    4. Verify custom colors and spacing
+  </Step>
+
+  <Step title="Test platform-specific styles">
+    ```tsx
+    <View className="ios:bg-blue-500 android:bg-green-500">
+      <Text>Platform test</Text>
+    </View>
+    ```
+  </Step>
+
+  <Step title="Verify TypeScript">
+    1. Check no type errors in IDE
+    2. Run: `npx tsc --noEmit`
+    3. Verify `className` prop is typed
+  </Step>
+
+  <Step title="Run existing tests">
+    ```bash
+    npm test
+    ```
+  </Step>
+</Steps>
+
+## Getting Help
+
+If you encounter issues during migration:
+
+<CardGroup cols={2}>
+  <Card title="Troubleshooting Guide" icon="wrench" href="/guides/troubleshooting">
+    Common issues and solutions
+  </Card>
+  <Card title="GitHub Issues" icon="github" href="https://github.com/nativewind/nativewind/issues">
+    Report bugs or ask questions
+  </Card>
+  <Card title="Discord Community" icon="discord" href="https://discord.gg/ypNakAFQ65">
+    Get help from the community
+  </Card>
+  <Card title="Contributing" icon="code-pull-request" href="https://github.com/nativewind/nativewind/blob/main/contributing.md">
+    Contribute fixes and improvements
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Configuration" icon="gear" href="/guides/configuration">
+    Fine-tune your setup
+  </Card>
+  <Card title="TypeScript" icon="code" href="/guides/typescript">
+    Configure TypeScript
+  </Card>
+  <Card title="Custom Styles" icon="palette" href="/guides/custom-styles">
+    Create custom utilities
+  </Card>
+</CardGroup>

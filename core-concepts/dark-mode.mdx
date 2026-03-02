@@ -1,0 +1,454 @@
+---
+title: "Dark mode"
+description: "Implement dark mode in your React Native app with NativeWind"
+keywords: ['dark mode', 'color scheme', 'appearance', 'theming', 'night mode']
+icon: "moon"
+---
+
+## Overview
+
+NativeWind provides seamless dark mode support using the standard `dark:` variant from Tailwind CSS. It automatically responds to the system color scheme and provides utilities for manual control.
+
+## Basic dark mode
+
+Use the `dark:` variant to apply styles when dark mode is active:
+
+```tsx
+import { View, Text } from 'react-native';
+
+export default function App() {
+  return (
+    <View className="bg-white dark:bg-gray-900">
+      <Text className="text-gray-900 dark:text-white">
+        This text adapts to the color scheme
+      </Text>
+    </View>
+  );
+}
+```
+
+<Info>
+  The `dark:` variant automatically applies when the system is set to dark mode. No additional configuration required.
+</Info>
+
+## Configuration
+
+### Enable automatic color scheme
+
+Configure your app to respond to the system color scheme by setting `userInterfaceStyle` in your app configuration:
+
+<Tabs>
+  <Tab title="Expo">
+    ```typescript app.config.ts
+    export default {
+      name: "my-app",
+      slug: "my-app",
+      userInterfaceStyle: "automatic",
+      // ... other config
+    };
+    ```
+  </Tab>
+  
+  <Tab title="React Native CLI (iOS)">
+    Add to `Info.plist`:
+    ```xml
+    <key>UIUserInterfaceStyle</key>
+    <string>Automatic</string>
+    ```
+  </Tab>
+  
+  <Tab title="React Native CLI (Android)">
+    In `AndroidManifest.xml`, ensure your app supports dark theme:
+    ```xml
+    <application
+      android:theme="@style/AppTheme">
+    </application>
+    ```
+    
+    In `res/values/styles.xml`:
+    ```xml
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight">
+      <!-- Your theme customization -->
+    </style>
+    ```
+  </Tab>
+</Tabs>
+
+### Force light or dark mode
+
+To force a specific mode, set `userInterfaceStyle` to `"light"` or `"dark"`:
+
+```typescript app.config.ts
+export default {
+  userInterfaceStyle: "light", // or "dark"
+};
+```
+
+## Using the color scheme hook
+
+React Native provides the `useColorScheme` hook to detect and respond to color scheme changes:
+
+```tsx
+import { useColorScheme, View, Text, Appearance } from 'react-native';
+
+export default function App() {
+  const colorScheme = useColorScheme();
+  
+  return (
+    <View className="flex-1 justify-center items-center bg-white dark:bg-gray-900">
+      <Text className="text-gray-900 dark:text-white text-xl">
+        Current theme: {colorScheme}
+      </Text>
+    </View>
+  );
+}
+```
+
+### Manual color scheme control
+
+You can manually set the color scheme using React Native's `Appearance` API:
+
+<CodeGroup>
+
+```tsx toggle-theme.tsx
+import { Appearance, Pressable, Text } from 'react-native';
+
+export function ThemeToggle() {
+  const toggleColorScheme = () => {
+    const current = Appearance.getColorScheme();
+    Appearance.setColorScheme(current === 'dark' ? 'light' : 'dark');
+  };
+  
+  return (
+    <Pressable 
+      onPress={toggleColorScheme}
+      className="px-6 py-3 bg-gray-200 dark:bg-gray-700 rounded-lg"
+    >
+      <Text className="text-gray-900 dark:text-white font-semibold">
+        Toggle Theme
+      </Text>
+    </Pressable>
+  );
+}
+```
+
+```tsx theme-selector.tsx
+import { Appearance, Pressable, Text, View } from 'react-native';
+
+export function ThemeSelector() {
+  return (
+    <View className="flex-row gap-2">
+      <Pressable
+        onPress={() => Appearance.setColorScheme('light')}
+        className="px-4 py-2 bg-white border-2 border-gray-300 rounded-lg"
+      >
+        <Text className="text-gray-900">Light</Text>
+      </Pressable>
+      
+      <Pressable
+        onPress={() => Appearance.setColorScheme('dark')}
+        className="px-4 py-2 bg-gray-900 border-2 border-gray-700 rounded-lg"
+      >
+        <Text className="text-white">Dark</Text>
+      </Pressable>
+      
+      <Pressable
+        onPress={() => Appearance.setColorScheme(null)}
+        className="px-4 py-2 bg-gray-500 rounded-lg"
+      >
+        <Text className="text-white">System</Text>
+      </Pressable>
+    </View>
+  );
+}
+```
+
+</CodeGroup>
+
+<Note>
+  Calling `Appearance.setColorScheme(null)` returns control to the system color scheme.
+</Note>
+
+## Dark mode design patterns
+
+### Text and backgrounds
+
+Create proper contrast in both light and dark modes:
+
+```tsx
+<View className="bg-white dark:bg-gray-900 p-6 rounded-xl">
+  <Text className="text-gray-900 dark:text-white text-2xl font-bold mb-2">
+    Card Title
+  </Text>
+  <Text className="text-gray-600 dark:text-gray-300">
+    Supporting text that remains readable in both modes
+  </Text>
+</View>
+```
+
+### Borders and dividers
+
+Adjust border colors for visibility in dark mode:
+
+```tsx
+<View className="border-b border-gray-200 dark:border-gray-700 py-4">
+  <Text className="text-gray-900 dark:text-white">List Item</Text>
+</View>
+```
+
+### Shadows and elevation
+
+Shadows behave differently in dark mode. Consider using elevation on Android:
+
+<Tabs>
+  <Tab title="iOS/Web shadows">
+    ```tsx
+    <View className="bg-white dark:bg-gray-800 shadow-lg dark:shadow-gray-900/50 rounded-xl p-6">
+      <Text className="text-gray-900 dark:text-white">
+        Card with adaptive shadow
+      </Text>
+    </View>
+    ```
+  </Tab>
+  
+  <Tab title="Android elevation">
+    ```tsx
+    <View className="bg-white dark:bg-gray-800 android:elevation-md rounded-xl p-6">
+      <Text className="text-gray-900 dark:text-white">
+        Card with elevation
+      </Text>
+    </View>
+    ```
+  </Tab>
+</Tabs>
+
+### Interactive elements
+
+Ensure buttons and interactive elements have proper contrast:
+
+<CodeGroup>
+
+```tsx primary-button.tsx
+<Pressable className="bg-blue-500 dark:bg-blue-600 active:bg-blue-600 dark:active:bg-blue-700 px-6 py-3 rounded-lg">
+  <Text className="text-white font-semibold text-center">
+    Primary Action
+  </Text>
+</Pressable>
+```
+
+```tsx secondary-button.tsx
+<Pressable className="bg-gray-100 dark:bg-gray-700 active:bg-gray-200 dark:active:bg-gray-600 px-6 py-3 rounded-lg">
+  <Text className="text-gray-900 dark:text-white font-semibold text-center">
+    Secondary Action
+  </Text>
+</Pressable>
+```
+
+```tsx outline-button.tsx
+<Pressable className="border-2 border-blue-500 dark:border-blue-400 active:bg-blue-50 dark:active:bg-blue-900/20 px-6 py-3 rounded-lg">
+  <Text className="text-blue-500 dark:text-blue-400 font-semibold text-center">
+    Outline Action
+  </Text>
+</Pressable>
+```
+
+</CodeGroup>
+
+## Creating a dark mode color palette
+
+Define a consistent color palette for both light and dark modes:
+
+```css global.css
+@theme {
+  /* Light mode colors */
+  --color-background: #ffffff;
+  --color-surface: #f9fafb;
+  --color-border: #e5e7eb;
+  --color-text-primary: #111827;
+  --color-text-secondary: #6b7280;
+  
+  /* Dark mode colors */
+  --color-background-dark: #111827;
+  --color-surface-dark: #1f2937;
+  --color-border-dark: #374151;
+  --color-text-primary-dark: #f9fafb;
+  --color-text-secondary-dark: #9ca3af;
+}
+```
+
+Use these in your components:
+
+```tsx
+<View className="bg-gray-50 dark:bg-gray-900">
+  <View className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 p-4 rounded-lg">
+    <Text className="text-gray-900 dark:text-gray-50 text-lg font-bold">
+      Themed Card
+    </Text>
+    <Text className="text-gray-600 dark:text-gray-300 mt-2">
+      Content with consistent theming
+    </Text>
+  </View>
+</View>
+```
+
+## Testing dark mode
+
+Test your dark mode implementation across different scenarios:
+
+<Steps>
+  <Step title="Test system theme switching">
+    Change your device's system theme and verify your app responds correctly:
+    
+    - iOS: Settings > Display & Brightness > Appearance
+    - Android: Settings > Display > Dark theme
+    - Simulator: Device menu > Appearance
+  </Step>
+  
+  <Step title="Test manual theme controls">
+    If you provide manual theme switching, verify it works independently of system settings:
+    
+    ```tsx
+    import { Appearance } from 'react-native';
+    
+    // Test in your component
+    Appearance.setColorScheme('dark');
+    Appearance.setColorScheme('light');
+    Appearance.setColorScheme(null); // System
+    ```
+  </Step>
+  
+  <Step title="Verify contrast ratios">
+    Check that all text meets WCAG accessibility guidelines:
+    
+    - Normal text: 4.5:1 contrast ratio minimum
+    - Large text (18pt+): 3:1 contrast ratio minimum
+    - UI components: 3:1 contrast ratio minimum
+  </Step>
+  
+  <Step title="Test edge cases">
+    Check these scenarios:
+    
+    - App launch in dark mode
+    - Theme switching while app is in background
+    - Image and icon visibility in both modes
+    - Loading and error states
+  </Step>
+</Steps>
+
+## Best practices
+
+<AccordionGroup>
+  <Accordion title="Start with dark mode from the beginning" icon="lightbulb">
+    Don't treat dark mode as an afterthought. Design and implement both color schemes together:
+    
+    ```tsx
+    // Good: Both modes considered
+    <View className="bg-white dark:bg-gray-900">
+      <Text className="text-gray-900 dark:text-white">Text</Text>
+    </View>
+    
+    // Avoid: Only light mode
+    <View className="bg-white">
+      <Text className="text-black">Text</Text>
+    </View>
+    ```
+  </Accordion>
+  
+  <Accordion title="Maintain semantic color usage" icon="palette">
+    Use color meaningfully and consistently across both themes:
+    
+    ```tsx
+    // Success states
+    <Text className="text-green-600 dark:text-green-400">Success</Text>
+    
+    // Error states
+    <Text className="text-red-600 dark:text-red-400">Error</Text>
+    
+    // Warning states
+    <Text className="text-yellow-600 dark:text-yellow-400">Warning</Text>
+    ```
+  </Accordion>
+  
+  <Accordion title="Use appropriate contrast" icon="eye">
+    Don't just invert colors. Adjust brightness levels for optimal readability:
+    
+    ```tsx
+    // Good: Adjusted brightness
+    <View className="bg-gray-100 dark:bg-gray-800">
+      <Text className="text-gray-900 dark:text-gray-100">
+        Readable in both modes
+      </Text>
+    </View>
+    
+    // Avoid: Simple inversion can lack contrast
+    <View className="bg-gray-100 dark:bg-gray-900">
+      <Text className="text-gray-900 dark:text-gray-100">
+        Too much contrast in dark mode
+      </Text>
+    </View>
+    ```
+  </Accordion>
+  
+  <Accordion title="Test with actual users" icon="users">
+    Different people perceive dark mode differently. Gather feedback and iterate:
+    
+    - Some users prefer darker backgrounds (#000 vs #111)
+    - Text contrast preferences vary
+    - Color perception changes in dark mode
+  </Accordion>
+  
+  <Accordion title="Consider images and illustrations" icon="image">
+    Adjust images and illustrations for dark mode when needed:
+    
+    ```tsx
+    <Image
+      source={colorScheme === 'dark' ? darkLogo : lightLogo}
+      className="w-32 h-32"
+    />
+    
+    {/* Or use tint for icons */}
+    <Image
+      source={icon}
+      className="tint-gray-900 dark:tint-white"
+    />
+    ```
+  </Accordion>
+</AccordionGroup>
+
+<Warning>
+  Pure black backgrounds (#000000) can cause eye strain and make text harder to read. Consider using dark grays like `bg-gray-900` (#111827) instead.
+</Warning>
+
+## Accessibility considerations
+
+<Tip>
+  Always provide users the option to choose their preferred theme, even if it differs from their system setting. Some users have specific accessibility needs that require a particular color scheme.
+</Tip>
+
+Ensure your dark mode implementation is accessible:
+
+- Maintain sufficient color contrast in both modes
+- Test with screen readers
+- Ensure focus indicators are visible
+- Don't rely on color alone to convey information
+- Test with color blindness simulators
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Theming" icon="palette" href="/core-concepts/theming">
+    Learn more about creating custom themes
+  </Card>
+  
+  <Card title="CSS variables" icon="code" href="/customization/css-variables">
+    Use CSS variables for dynamic theming
+  </Card>
+  
+  <Card title="Styling" icon="paintbrush" href="/core-concepts/styling">
+    Master the fundamentals of styling with NativeWind
+  </Card>
+  
+  <Card title="Responsive design" icon="mobile" href="/core-concepts/responsive-design">
+    Create layouts that adapt to different screens
+  </Card>
+</CardGroup>

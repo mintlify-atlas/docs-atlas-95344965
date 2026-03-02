@@ -1,0 +1,329 @@
+---
+title: "Styling with NativeWind"
+description: "Learn how NativeWind applies Tailwind CSS utilities to React Native components"
+keywords: ['styling', 'tailwind', 'className', 'utilities', 'react native']
+icon: "paintbrush"
+---
+
+## How styling works
+
+NativeWind brings Tailwind CSS to React Native by processing your styles at build time and using an optimized runtime to apply them. Instead of using StyleSheet.create, you write Tailwind utility classes directly in your components.
+
+### The className prop
+
+NativeWind enables the `className` prop on React Native components, allowing you to use Tailwind utilities just like in web development:
+
+```tsx
+import { View, Text } from 'react-native';
+
+export default function App() {
+  return (
+    <View className="justify-center items-center h-full">
+      <Text className="text-red-500">Hello NativeWind</Text>
+    </View>
+  );
+}
+```
+
+<Info>
+  NativeWind processes your styles during the build step, not at runtime. This means your app stays fast and performant.
+</Info>
+
+## Build-time processing
+
+NativeWind uses the Tailwind CSS compiler to process your styles during your application's build step. This approach provides several benefits:
+
+<CardGroup cols={2}>
+  <Card title="Fast runtime" icon="bolt">
+    Styles are pre-computed, so there's minimal work at runtime
+  </Card>
+  <Card title="Small bundle" icon="feather">
+    Only the styles you use are included in your bundle
+  </Card>
+  <Card title="Type safety" icon="shield">
+    Full TypeScript support for className strings
+  </Card>
+  <Card title="CSS features" icon="sparkles">
+    Access to CSS variables, media queries, and more
+  </Card>
+</CardGroup>
+
+## Platform-specific styling
+
+NativeWind provides platform-specific variants to conditionally apply styles based on the platform:
+
+<Tabs>
+  <Tab title="iOS variant">
+    ```tsx
+    <View className="ios:text-white android:text-black">
+      <Text>Platform-specific text color</Text>
+    </View>
+    ```
+  </Tab>
+  <Tab title="Android variant">
+    ```tsx
+    <View className="android:bg-blue-500 ios:bg-green-500">
+      <Text>Platform-specific background</Text>
+    </View>
+    ```
+  </Tab>
+  <Tab title="Native variant">
+    ```tsx
+    <View className="native:text-black web:text-red-500">
+      <Text>Native vs Web styling</Text>
+    </View>
+    ```
+  </Tab>
+  <Tab title="Web variant">
+    ```tsx
+    <View className="web:shadow-lg native:elevation-lg">
+      <Text>Platform-appropriate shadows</Text>
+    </View>
+    ```
+  </Tab>
+</Tabs>
+
+### Available platform variants
+
+<AccordionGroup>
+  <Accordion title="ios" icon="apple">
+    Applies styles only on iOS devices and simulators.
+    
+    ```tsx
+    <Text className="ios:font-['System']">iOS system font</Text>
+    ```
+  </Accordion>
+  
+  <Accordion title="android" icon="android">
+    Applies styles only on Android devices and emulators.
+    
+    ```tsx
+    <Text className="android:font-['SystemAndroid']">Android system font</Text>
+    ```
+  </Accordion>
+  
+  <Accordion title="native" icon="mobile">
+    Applies styles on both iOS and Android, but not web.
+    
+    ```tsx
+    <View className="native:px-4 web:px-8">
+      <Text>Different padding for native</Text>
+    </View>
+    ```
+  </Accordion>
+  
+  <Accordion title="web" icon="globe">
+    Applies styles only when running on web platforms.
+    
+    ```tsx
+    <View className="web:cursor-pointer native:active:opacity-70">
+      <Text>Click or tap me</Text>
+    </View>
+    ```
+  </Accordion>
+  
+  <Accordion title="tv" icon="tv">
+    Applies styles only on TV platforms (tvOS, Android TV).
+    
+    ```tsx
+    <View className="tv:focus:scale-110">
+      <Text>TV-optimized focus state</Text>
+    </View>
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Custom utilities
+
+NativeWind includes custom utilities specifically designed for React Native. These utilities map to native props and features:
+
+### Elevation (Android)
+
+The `elevation-*` utility applies Android-specific elevation shadows:
+
+```tsx
+<View className="elevation-sm">
+  <Text>Small elevation shadow</Text>
+</View>
+```
+
+**Available elevation values:**
+
+| Class | Elevation value |
+|-------|----------------|
+| `elevation-xs` | 1 |
+| `elevation-sm` | 3 |
+| `elevation-md` | 6 |
+| `elevation-lg` | 8 |
+| `elevation-xl` | 13 |
+| `elevation-2xl` | 24 |
+| `elevation-none` | 0 |
+
+### Tint color
+
+The `tint-*` utility sets the tint color for components that support it:
+
+```tsx
+<Image source={icon} className="tint-blue-500" />
+```
+
+### Ripple effects (Android)
+
+Android ripple effects can be customized with special utilities:
+
+<CodeGroup>
+
+```tsx ripple-color.tsx
+// Custom ripple color
+<Pressable className="ripple-black">
+  <Text>Tap me</Text>
+</Pressable>
+```
+
+```tsx ripple-radius.tsx
+// Custom ripple radius
+<Pressable className="ripple-20">
+  <Text>Tap me</Text>
+</Pressable>
+```
+
+```tsx ripple-borderless.tsx
+// Borderless ripple
+<Pressable className="ripple-borderless">
+  <Text>Tap me</Text>
+</Pressable>
+```
+
+```tsx ripple-foreground.tsx
+// Foreground ripple
+<Pressable className="ripple-foreground">
+  <Text>Tap me</Text>
+</Pressable>
+```
+
+</CodeGroup>
+
+## Text styling
+
+NativeWind handles text styling with platform-specific considerations:
+
+### Line height
+
+React Native requires unitless values for line-height. NativeWind automatically converts the `leading-*` utilities:
+
+```tsx
+<Text className="leading-6">Properly spaced text</Text>
+```
+
+<Note>
+  The `leading-*` utility is automatically converted from rem units to unitless values that React Native can understand.
+</Note>
+
+### System fonts
+
+NativeWind configures platform-specific system fonts:
+
+<Tabs>
+  <Tab title="iOS fonts">
+    ```css
+    /* iOS system fonts */
+    --font-sans: System;
+    --font-serif: Georgia;
+    --font-mono: Menlo;
+    ```
+    
+    ```tsx
+    <Text className="font-sans">iOS System font</Text>
+    <Text className="font-mono">iOS Menlo font</Text>
+    ```
+  </Tab>
+  
+  <Tab title="Android fonts">
+    ```css
+    /* Android system fonts */
+    --font-sans: SystemAndroid;
+    --font-serif: sans-serif;
+    --font-mono: monospace;
+    ```
+    
+    ```tsx
+    <Text className="font-sans">Android System font</Text>
+    <Text className="font-mono">Android monospace font</Text>
+    ```
+  </Tab>
+</Tabs>
+
+## Best practices
+
+<Steps>
+  <Step title="Import your global CSS file">
+    Make sure to import your global CSS file at the app entry point:
+    
+    ```tsx
+    import './global.css';
+    import { View, Text } from 'react-native';
+    
+    export default function App() {
+      return <View><Text>App content</Text></View>;
+    }
+    ```
+  </Step>
+  
+  <Step title="Use platform variants strategically">
+    Apply platform-specific styles only when necessary. Most Tailwind utilities work across all platforms:
+    
+    ```tsx
+    // Good: Most styles work everywhere
+    <View className="p-4 bg-white rounded-lg">
+      <Text className="text-lg font-bold">Title</Text>
+    </View>
+    
+    // Use variants only when needed
+    <View className="ios:shadow-md android:elevation-md">
+      <Text>Platform-specific shadow</Text>
+    </View>
+    ```
+  </Step>
+  
+  <Step title="Leverage build-time processing">
+    Since styles are processed at build time, you can use complex class names without runtime performance concerns:
+    
+    ```tsx
+    <View className="flex-1 justify-center items-center bg-gradient-to-b from-blue-500 to-purple-600 p-8 rounded-2xl shadow-xl">
+      <Text className="text-white text-2xl font-bold">Welcome</Text>
+    </View>
+    ```
+  </Step>
+  
+  <Step title="Use TypeScript for autocomplete">
+    Enable TypeScript to get autocomplete for Tailwind classes:
+    
+    ```typescript
+    /// <reference types="nativewind/types" />
+    ```
+  </Step>
+</Steps>
+
+<Warning>
+  Not all CSS properties are supported in React Native. NativeWind will only apply properties that React Native can handle. Unsupported properties are silently ignored.
+</Warning>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Theming" icon="palette" href="/core-concepts/theming">
+    Learn how to customize colors and design tokens
+  </Card>
+  
+  <Card title="Dark mode" icon="moon" href="/core-concepts/dark-mode">
+    Implement dark mode in your application
+  </Card>
+  
+  <Card title="Responsive design" icon="mobile" href="/core-concepts/responsive-design">
+    Create responsive layouts with breakpoints
+  </Card>
+  
+  <Card title="Custom styles" icon="wand-magic-sparkles" href="/guides/custom-styles">
+    Create your own custom utilities and variants
+  </Card>
+</CardGroup>

@@ -1,0 +1,173 @@
+---
+title: 'useColorScheme'
+description: 'React hook for managing color scheme in NativeWind applications'
+---
+
+<Warning>
+  This hook is deprecated. Use `useColorScheme` from `react-native` instead.
+</Warning>
+
+## Overview
+
+The `useColorScheme` hook provides a way to detect and manage the current color scheme (light or dark mode) in your React Native application. While NativeWind previously provided this hook, it's now recommended to use React Native's built-in `useColorScheme` hook directly.
+
+## Import
+
+```tsx
+import { useColorScheme } from 'nativewind';
+```
+
+<Note>
+  For new projects, import from `react-native` instead:
+  ```tsx
+  import { useColorScheme } from 'react-native';
+  ```
+</Note>
+
+## Type Signature
+
+```typescript
+function useColorScheme(): {
+  colorScheme: ColorSchemeName;
+  setColorScheme: (scheme: ColorSchemeName) => void;
+  toggleColorScheme: () => void;
+}
+
+type ColorSchemeName = 'light' | 'dark' | null | undefined;
+```
+
+## Return Value
+
+<ResponseField name="colorScheme" type="ColorSchemeName">
+  The current color scheme of the device. Can be `'light'`, `'dark'`, `null`, or `undefined`.
+</ResponseField>
+
+<ResponseField name="setColorScheme" type="(scheme: ColorSchemeName) => void">
+  Function to manually set the color scheme. Updates the appearance using React Native's `Appearance.setColorScheme()`.
+</ResponseField>
+
+<ResponseField name="toggleColorScheme" type="() => void">
+  Convenience function that toggles between light and dark mode. Switches to dark if currently light, and vice versa.
+</ResponseField>
+
+## Usage
+
+<CodeGroup>
+
+```tsx Basic Usage
+import { View, Text } from 'react-native';
+import { useColorScheme } from 'nativewind';
+
+export default function App() {
+  const { colorScheme } = useColorScheme();
+
+  return (
+    <View className="flex-1 justify-center items-center">
+      <Text className="text-lg">
+        Current theme: {colorScheme}
+      </Text>
+    </View>
+  );
+}
+```
+
+```tsx Manual Control
+import { View, Text, Pressable } from 'react-native';
+import { useColorScheme } from 'nativewind';
+
+export default function ThemeToggle() {
+  const { colorScheme, setColorScheme } = useColorScheme();
+
+  return (
+    <View className="flex-1 justify-center items-center">
+      <Text className="text-lg mb-4">
+        Current: {colorScheme}
+      </Text>
+      <Pressable
+        onPress={() => setColorScheme('dark')}
+        className="bg-gray-800 px-4 py-2 rounded mb-2"
+      >
+        <Text className="text-white">Set Dark</Text>
+      </Pressable>
+      <Pressable
+        onPress={() => setColorScheme('light')}
+        className="bg-gray-200 px-4 py-2 rounded"
+      >
+        <Text className="text-gray-800">Set Light</Text>
+      </Pressable>
+    </View>
+  );
+}
+```
+
+```tsx Toggle Theme
+import { View, Pressable, Text } from 'react-native';
+import { useColorScheme } from 'nativewind';
+
+export default function ThemeToggleButton() {
+  const { colorScheme, toggleColorScheme } = useColorScheme();
+
+  return (
+    <Pressable
+      onPress={toggleColorScheme}
+      className="bg-blue-500 px-6 py-3 rounded-lg"
+    >
+      <Text className="text-white font-semibold">
+        Switch to {colorScheme === 'dark' ? 'Light' : 'Dark'} Mode
+      </Text>
+    </Pressable>
+  );
+}
+```
+
+</CodeGroup>
+
+## Migration Guide
+
+If you're using the deprecated NativeWind `useColorScheme`, migrate to React Native's version:
+
+<CodeGroup>
+
+```tsx Before (Deprecated)
+import { useColorScheme } from 'nativewind';
+
+function MyComponent() {
+  const { colorScheme, setColorScheme, toggleColorScheme } = useColorScheme();
+  // ...
+}
+```
+
+```tsx After (Recommended)
+import { useColorScheme, Appearance } from 'react-native';
+
+function MyComponent() {
+  const colorScheme = useColorScheme();
+  
+  const setColorScheme = (scheme) => {
+    Appearance.setColorScheme(scheme);
+  };
+  
+  const toggleColorScheme = () => {
+    const current = Appearance.getColorScheme();
+    Appearance.setColorScheme(current === 'dark' ? 'light' : 'dark');
+  };
+  
+  // ...
+}
+```
+
+</CodeGroup>
+
+## Implementation Details
+
+The NativeWind `useColorScheme` hook is a wrapper around React Native's core functionality:
+
+- Uses `useColorScheme` from React Native to get the current color scheme
+- Provides `setColorScheme` via `Appearance.setColorScheme()`
+- Implements `toggleColorScheme` by reading current scheme with `Appearance.getColorScheme()` and switching between light/dark
+
+## Related
+
+- [React Native Appearance API](https://reactnative.dev/docs/appearance)
+- [Dark Mode in NativeWind](/core-concepts/dark-mode)
+- [Tailwind Dark Mode](https://tailwindcss.com/docs/dark-mode)

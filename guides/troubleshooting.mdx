@@ -1,0 +1,672 @@
+---
+title: "Troubleshooting"
+description: "Common issues and solutions for NativeWind"
+---
+
+## Overview
+
+This guide covers common issues you might encounter when using NativeWind and their solutions. If you don't find your issue here, check the [GitHub issues](https://github.com/nativewind/nativewind/issues) or join our [Discord](https://discord.gg/ypNakAFQ65).
+
+<Note>
+Always start by clearing your Metro cache: `npx expo start --clear` or `npx react-native start --reset-cache`
+</Note>
+
+## Installation Issues
+
+<AccordionGroup>
+  <Accordion title="Styles not applying after installation">
+    **Problem**: Installed NativeWind but styles don't appear.
+
+    **Solution**:
+
+    <Steps>
+      <Step title="Verify installation">
+        Check that all required packages are installed:
+
+        ```bash
+        npm list nativewind tailwindcss react-native-css
+        ```
+
+        For NativeWind v5:
+        ```json package.json
+        {
+          "dependencies": {
+            "nativewind": "^5.0.0-preview.2",
+            "react-native-css": "^3.0.1"
+          },
+          "devDependencies": {
+            "tailwindcss": "^4.1.12",
+            "@tailwindcss/postcss": "^4.1.11"
+          }
+        }
+        ```
+      </Step>
+
+      <Step title="Check Metro configuration">
+        Ensure `metro.config.js` includes the NativeWind wrapper:
+
+        ```javascript metro.config.js
+        const { getDefaultConfig } = require("expo/metro-config");
+        const { withNativewind } = require("nativewind/metro");
+
+        const config = getDefaultConfig(__dirname);
+        module.exports = withNativewind(config);
+        ```
+      </Step>
+
+      <Step title="Import global CSS">
+        Verify you're importing your CSS file in your app entry:
+
+        ```tsx App.tsx
+        import "./global.css"; // Must be at the top
+        import { View, Text } from "react-native";
+
+        export default function App() {
+          return <View className="flex-1">...</View>;
+        }
+        ```
+      </Step>
+
+      <Step title="Clear cache and restart">
+        ```bash
+        # Clear Metro cache
+        npx expo start --clear
+
+        # Or for React Native CLI
+        npx react-native start --reset-cache
+
+        # Clear all caches
+        rm -rf node_modules/.cache
+        ```
+      </Step>
+    </Steps>
+  </Accordion>
+
+  <Accordion title="Module not found errors">
+    **Problem**: `Cannot find module 'nativewind/metro'` or similar errors.
+
+    **Solution**:
+
+    1. **Delete and reinstall dependencies**:
+       ```bash
+       rm -rf node_modules package-lock.json yarn.lock
+       npm install
+       # or
+       yarn install
+       ```
+
+    2. **Check peer dependencies**:
+       ```bash
+       npm info nativewind peerDependencies
+       ```
+
+    3. **Ensure correct imports**:
+       ```javascript
+       // Correct
+       const { withNativewind } = require("nativewind/metro");
+
+       // Incorrect
+       const { withNativeWind } = require("nativewind/metro");
+       ```
+       Note: v4 uses `withNativeWind`, v5 uses `withNativewind` (lowercase 'w')
+  </Accordion>
+
+  <Accordion title="Peer dependency warnings">
+    **Problem**: npm warns about peer dependency conflicts.
+
+    **Solution**:
+
+    NativeWind v5 requires:
+    - `tailwindcss >4.1.11`
+    - `react-native-css ^3.0.1`
+
+    Install exact versions:
+    ```bash
+    npm install nativewind@latest
+    npm install --save-dev tailwindcss@latest
+    npm install react-native-css@latest
+    ```
+
+    For v4 projects:
+    ```bash
+    npm install nativewind@^4.1.23
+    npm install --save-dev tailwindcss@^3.4.0
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Configuration Issues
+
+<AccordionGroup>
+  <Accordion title="Metro bundler fails to start">
+    **Problem**: Metro crashes or shows configuration errors.
+
+    **Solutions**:
+
+    **1. Check Metro config syntax**:
+    ```javascript metro.config.js
+    const { getDefaultConfig } = require("expo/metro-config");
+    const { withNativewind } = require("nativewind/metro");
+
+    const config = getDefaultConfig(__dirname);
+
+    // Correct - export the wrapped config
+    module.exports = withNativewind(config);
+
+    // Incorrect - don't export before wrapping
+    // module.exports = config;
+    ```
+
+    **2. For monorepos**, configure node_modules paths:
+    ```javascript metro.config.js
+    const path = require("path");
+
+    config.resolver.nodeModulesPaths = [
+      path.resolve(__dirname, "node_modules"),
+      path.resolve(__dirname, "../../node_modules"),
+    ];
+    config.watchFolders = [path.resolve(__dirname, "../../")];
+    ```
+
+    **3. Restart with clean cache**:
+    ```bash
+    npx expo start --clear
+    ```
+  </Accordion>
+
+  <Accordion title="PostCSS configuration errors">
+    **Problem**: PostCSS fails to process CSS or shows plugin errors.
+
+    **Solution**:
+
+    Create `postcss.config.mjs` (note the `.mjs` extension):
+
+    ```javascript postcss.config.mjs
+    export default {
+      plugins: {
+        "@tailwindcss/postcss": {},
+      },
+    };
+    ```
+
+    Install the PostCSS plugin:
+    ```bash
+    npm install --save-dev @tailwindcss/postcss
+    ```
+
+    <Warning>
+    NativeWind v5 requires `@tailwindcss/postcss`, not `autoprefixer` or other PostCSS plugins used with Tailwind CSS v3.
+    </Warning>
+  </Accordion>
+
+  <Accordion title="global.css not found">
+    **Problem**: Error: `Cannot find module './global.css'`
+
+    **Solution**:
+
+    1. **Create the file** in your project root (or `src/`):
+       ```css global.css
+       @import "tailwindcss/theme.css" layer(theme);
+       @import "tailwindcss/preflight.css" layer(base);
+       @import "tailwindcss/utilities.css";
+       @import "nativewind/theme";
+       ```
+
+    2. **Import with correct path**:
+       ```tsx App.tsx
+       import "./global.css"; // If in same directory
+       // or
+       import "../global.css"; // If in subdirectory
+       // or
+       import "./src/global.css"; // If in src folder
+       ```
+
+    3. **Include in tsconfig.json**:
+       ```json tsconfig.json
+       {
+         "include": [
+           "**/*.ts",
+           "**/*.tsx",
+           "global.css"
+         ]
+       }
+       ```
+  </Accordion>
+</AccordionGroup>
+
+## TypeScript Issues
+
+<AccordionGroup>
+  <Accordion title="className property not recognized">
+    **Problem**: TypeScript error: `Property 'className' does not exist on type 'ViewProps'`
+
+    **Solution**:
+
+    <Steps>
+      <Step title="Check for nativewind-env.d.ts">
+        Verify the file exists and contains:
+
+        ```typescript nativewind-env.d.ts
+        /// <reference types="react-native-css/types" />
+
+        // NOTE: This file should not be edited and should be committed
+        ```
+      </Step>
+
+      <Step title="Include in tsconfig.json">
+        ```json tsconfig.json
+        {
+          "include": [
+            "**/*.ts",
+            "**/*.tsx",
+            "nativewind-env.d.ts"
+          ]
+        }
+        ```
+      </Step>
+
+      <Step title="Restart TypeScript server">
+        In VSCode: `Cmd/Ctrl + Shift + P` → "TypeScript: Restart TS Server"
+      </Step>
+
+      <Step title="Regenerate types">
+        ```bash
+        rm nativewind-env.d.ts
+        npx expo start --clear
+        ```
+      </Step>
+    </Steps>
+  </Accordion>
+
+  <Accordion title="Type generation disabled">
+    **Problem**: `nativewind-env.d.ts` not being generated.
+
+    **Solution**:
+
+    Check if you disabled generation in Metro config:
+
+    ```javascript metro.config.js
+    module.exports = withNativewind(config, {
+      disableTypeScriptGeneration: false, // Should be false or omitted
+    });
+    ```
+
+    If you manage types manually:
+    ```json tsconfig.json
+    {
+      "compilerOptions": {
+        "types": [
+          "react-native-css/types"
+        ]
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Conflicting type declarations">
+    **Problem**: Multiple declaration errors for React Native components.
+
+    **Solution**:
+
+    1. **Remove duplicate type references**:
+       ```typescript
+       // Remove any manual className type declarations
+       ```
+
+    2. **Use only auto-generated types**:
+       ```javascript metro.config.js
+       module.exports = withNativewind(config, {
+         disableTypeScriptGeneration: false,
+       });
+       ```
+
+    3. **Or use manual types only**:
+       ```javascript metro.config.js
+       module.exports = withNativewind(config, {
+         disableTypeScriptGeneration: true,
+       });
+       ```
+
+       ```json tsconfig.json
+       {
+         "compilerOptions": {
+           "types": ["react-native-css/types"]
+         }
+       }
+       ```
+  </Accordion>
+</AccordionGroup>
+
+## Runtime Issues
+
+<AccordionGroup>
+  <Accordion title="Styles not updating in development">
+    **Problem**: CSS changes don't reflect in the app.
+
+    **Solution**:
+
+    1. **Enable Fast Refresh**:
+       ```typescript app.config.ts
+       export default {
+         // ...
+         experiments: {
+           reactCompiler: false, // Disable if causing issues
+         },
+       };
+       ```
+
+    2. **Clear Metro cache**:
+       ```bash
+       npx expo start --clear
+       ```
+
+    3. **Check file watching**:
+       ```javascript metro.config.js
+       config.watchFolders = [path.resolve(__dirname, "./")];
+       ```
+
+    4. **Reload the app manually**:
+       - iOS Simulator: `Cmd + R`
+       - Android Emulator: `R + R` (double press)
+       - Physical device: Shake and select "Reload"
+  </Accordion>
+
+  <Accordion title="react-native-safe-area-context crash">
+    **Problem**: App crashes with safe area context error.
+
+    **Fixed in v4.1.22**: NativeWind now gracefully handles missing `react-native-safe-area-context`.
+
+    **Solution**:
+
+    Update to latest version:
+    ```bash
+    npm install nativewind@latest
+    ```
+
+    Or install safe area context:
+    ```bash
+    npx expo install react-native-safe-area-context
+    ```
+
+    And wrap your app:
+    ```tsx App.tsx
+    import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+    export default function App() {
+      return (
+        <SafeAreaProvider>
+          {/* Your app */}
+        </SafeAreaProvider>
+      );
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Windows build issues">
+    **Problem**: Building fails on Windows.
+
+    **Fixed in v4.1.22**: Windows build issues resolved.
+
+    **Solution**:
+
+    1. **Update to latest**:
+       ```bash
+       npm install nativewind@latest
+       ```
+
+    2. **Use forward slashes in paths**:
+       ```javascript metro.config.js
+       const path = require("path");
+       // Use path.resolve to handle Windows paths correctly
+       config.watchFolders = [path.resolve(__dirname, "./")];
+       ```
+
+    3. **Clear cache and rebuild**:
+       ```bash
+       npx expo start --clear
+       ```
+  </Accordion>
+</AccordionGroup>
+
+## Styling Issues
+
+<AccordionGroup>
+  <Accordion title="Dark mode not working">
+    **Problem**: Dark mode classes don't apply.
+
+    **Solution**:
+
+    1. **Set userInterfaceStyle** in app config:
+       ```typescript app.config.ts
+       export default {
+         userInterfaceStyle: "automatic", // or "light" | "dark"
+       };
+       ```
+
+    2. **Use dark: modifier**:
+       ```tsx
+       <View className="bg-white dark:bg-gray-900">
+         <Text className="text-black dark:text-white">Content</Text>
+       </View>
+       ```
+
+    3. **Check color scheme hook**:
+       ```tsx
+       import { useColorScheme } from "react-native";
+
+       function Component() {
+         const colorScheme = useColorScheme();
+         console.log("Current scheme:", colorScheme);
+       }
+       ```
+  </Accordion>
+
+  <Accordion title="Custom colors not working">
+    **Problem**: Custom theme colors don't apply.
+
+    **Solution for v5**:
+
+    Define colors in `global.css` using `@theme`:
+
+    ```css global.css
+    @theme {
+      --color-brand-primary: #38bdf8;
+      --color-brand-secondary: #0ea5e9;
+    }
+    ```
+
+    Usage:
+    ```tsx
+    <View className="bg-brand-primary">
+      <Text className="text-brand-secondary">Branded</Text>
+    </View>
+    ```
+  </Accordion>
+
+  <Accordion title="Platform modifiers not working">
+    **Problem**: `ios:` or `android:` modifiers don't work.
+
+    **Solution**:
+
+    1. **Verify NativeWind theme is imported**:
+       ```css global.css
+       @import "nativewind/theme"; // Required for platform modifiers
+       ```
+
+    2. **Use correct syntax**:
+       ```tsx
+       <View className="ios:bg-blue-500 android:bg-green-500">
+       ```
+
+    3. **Test on actual platform**:
+       Platform modifiers only apply on their respective platforms.
+  </Accordion>
+
+  <Accordion title="Flexbox not working as expected">
+    **Problem**: Flex layouts don't work like web.
+
+    **Solution**:
+
+    React Native has different flexbox defaults:
+
+    ```tsx
+    {/* React Native defaults */}
+    <View className="flex flex-col"> {/* Default is column, not row */}
+
+    {/* To match web behavior */}
+    <View className="flex flex-row"> {/* Explicitly set row */}
+
+    {/* Common pattern */}
+    <View className="flex-1"> {/* flex: 1 is common in RN */}
+    ```
+
+    <Note>
+    React Native's flexbox differs from web:
+    - Default `flexDirection` is `column` (web is `row`)
+    - `flex: 1` is commonly used (means `flex-grow: 1, flex-shrink: 1, flex-basis: 0`)
+    </Note>
+  </Accordion>
+</AccordionGroup>
+
+## Build and Production Issues
+
+<AccordionGroup>
+  <Accordion title="Production build fails">
+    **Problem**: App builds in development but fails in production.
+
+    **Solution**:
+
+    1. **Clear all caches**:
+       ```bash
+       rm -rf node_modules/.cache
+       rm -rf .expo
+       rm -rf ios/build
+       rm -rf android/app/build
+       ```
+
+    2. **Rebuild native code**:
+       ```bash
+       # iOS
+       cd ios && pod install && cd ..
+       npx expo run:ios --configuration Release
+
+       # Android
+       cd android && ./gradlew clean && cd ..
+       npx expo run:android --variant release
+       ```
+
+    3. **Check for development-only code**:
+       Ensure no `__DEV__` only styles or imports.
+  </Accordion>
+
+  <Accordion title="Large bundle size">
+    **Problem**: App bundle is too large.
+
+    **NativeWind processes styles at build time**, so unused utilities are removed automatically.
+
+    **Additional optimizations**:
+
+    1. **Verify tree-shaking is working**:
+       Check that unused Tailwind classes aren't in the bundle.
+
+    2. **Minimize custom CSS**:
+       Avoid importing large CSS files or libraries.
+
+    3. **Analyze bundle**:
+       ```bash
+       npx expo export --platform ios --dev false
+       # Check the dist/ folder size
+       ```
+  </Accordion>
+</AccordionGroup>
+
+## Debugging Tips
+
+<Steps>
+  <Step title="Enable debug logging">
+    For the example app, debug logging is available:
+
+    ```bash
+    DEBUG='react-native-css:*' expo start --clear
+    ```
+  </Step>
+
+  <Step title="Check Metro output">
+    Look for CSS processing logs in Metro output:
+
+    ```bash
+    $ expo start
+    # Look for NativeWind/CSS processing messages
+    ```
+  </Step>
+
+  <Step title="Test with inline styles">
+    Before reporting an issue, verify the layout works with inline styles:
+
+    ```tsx
+    <View style={{ flex: 1, backgroundColor: 'blue' }}>
+      {/* If this works but className doesn't, it's a NativeWind issue */}
+    </View>
+    ```
+  </Step>
+
+  <Step title="Create minimal reproduction">
+    Use the official templates to create reproductions:
+
+    ```bash
+    npx rn-new@latest --nativewind
+    ```
+  </Step>
+</Steps>
+
+## Getting Help
+
+If you're still experiencing issues:
+
+<CardGroup cols={2}>
+  <Card title="GitHub Issues" icon="github" href="https://github.com/nativewind/nativewind/issues">
+    Search existing issues or create a new one with a reproduction
+  </Card>
+  <Card title="Discord Community" icon="discord" href="https://discord.gg/ypNakAFQ65">
+    Ask questions and get help from the community
+  </Card>
+  <Card title="Contributing" icon="code-pull-request" href="https://github.com/nativewind/nativewind/blob/main/contributing.md">
+    Learn how to contribute bug fixes
+  </Card>
+  <Card title="Documentation" icon="book" href="/introduction">
+    Browse the full documentation
+  </Card>
+</CardGroup>
+
+## Reporting Issues
+
+When reporting an issue, include:
+
+1. **NativeWind version**: `npm list nativewind`
+2. **React Native version**: Check `package.json`
+3. **Platform**: iOS, Android, Web, or specific device
+4. **Minimal reproduction**: Use `npx rn-new@latest --nativewind`
+5. **Steps to reproduce**: Clear step-by-step instructions
+6. **Expected vs actual behavior**: What you expected vs what happened
+7. **Relevant code**: Metro config, global.css, component code
+
+<Warning>
+Issues without reproductions are likely to be closed. Always provide a minimal reproduction using the official templates.
+</Warning>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Configuration" icon="gear" href="/guides/configuration">
+    Review configuration guide
+  </Card>
+  <Card title="Migration" icon="arrow-right" href="/guides/migration">
+    Upgrade to latest version
+  </Card>
+  <Card title="TypeScript" icon="code" href="/guides/typescript">
+    Fix TypeScript issues
+  </Card>
+  <Card title="Custom Styles" icon="palette" href="/guides/custom-styles">
+    Learn custom styling patterns
+  </Card>
+</CardGroup>

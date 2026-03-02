@@ -1,0 +1,139 @@
+---
+title: Introduction to NativeWind
+description: Use Tailwind CSS to style your cross-platform React Native applications
+---
+
+NativeWind allows you to use [Tailwind CSS](https://tailwindcss.com) to style your [React Native](https://reactnative.dev) applications. It's **not** a component library—it's a styling library that ensures you're using the best style engine for any given platform.
+
+<Note>
+NativeWind v5 is currently in preview. This documentation covers version 5.0.0-preview.2.
+</Note>
+
+## What is NativeWind?
+
+NativeWind processes your styles during your application's build step and uses a minimal runtime to selectively apply reactive styles (e.g., changes to device orientation, light/dark mode). Its goals are to provide a consistent styling experience across all platforms, improving developer UX, component performance, and code maintainability.
+
+Unlike traditional styling solutions, NativeWind makes sure you're using the best style engine for each platform:
+- **Web**: CSS StyleSheet
+- **Native**: React Native's StyleSheet.create
+
+## Key Features
+
+NativeWind works on **all** React Native platforms and includes extensive support for modern CSS features:
+
+<CardGroup cols={2}>
+  <Card title="Build-Time Processing" icon="bolt">
+    Styles are computed at build time, keeping your components fast with a minimal runtime
+  </Card>
+  
+  <Card title="Tailwind CSS Compiler" icon="paintbrush">
+    Uses the official Tailwind CSS compiler for full compatibility
+  </Card>
+  
+  <Card title="CSS Variables" icon="variable">
+    Full support for custom CSS properties and CSS variables
+  </Card>
+  
+  <Card title="Dark Mode" icon="moon">
+    Built-in dark mode, arbitrary classes, and media queries
+  </Card>
+  
+  <Card title="Animations" icon="wand-magic-sparkles">
+    Support for animations and transitions
+  </Card>
+  
+  <Card title="Container Queries" icon="container-storage">
+    Container queries for responsive component-level styling
+  </Card>
+</CardGroup>
+
+### Advanced Features
+
+- **Pseudo Classes**: hover, focus, and active states on compatible components
+- **Parent State Modifiers**: Style children based on parent pseudo classes using `group` and `group/<name>` syntax
+- **Children Styles**: Create simple layouts based on parent classes
+- **rem Units**: Consistent sizing across platforms
+- **Theme Functions**: Nested functions and theme customization
+- **React 18 Suspense API**: Modern React features support
+- **Custom CSS**: Extend with your own custom styles
+
+## How It Works
+
+NativeWind integrates with your Metro bundler configuration and processes your Tailwind classes at build time. Here's a simple example:
+
+```tsx
+import { View, Text } from "react-native";
+import "./global.css";
+
+export default function App() {
+  return (
+    <View className="justify-center items-center h-full">
+      <Text className="text-red-500">Hello NativeWind!</Text>
+    </View>
+  );
+}
+```
+
+The `className` prop works just like in web development, but renders using native components under the hood.
+
+## Browser and Platform Support
+
+NativeWind works on all React Native platforms:
+
+- iOS
+- Android
+- Web
+- macOS (via React Native macOS)
+- Windows (via React Native Windows)
+
+<Note>
+Container type queries and style-based container queries are not currently supported.
+</Note>
+
+## Version Requirements
+
+<Warning>
+NativeWind v5 requires Node.js 20 or later.
+</Warning>
+
+**Peer Dependencies:**
+- `react-native-css`: ^3.0.1
+- `tailwindcss`: >4.1.11
+
+## Next Steps
+
+Ready to get started? Follow our guides to set up NativeWind in your project:
+
+<CardGroup cols={2}>
+  <Card 
+    title="Installation" 
+    icon="download" 
+    href="/installation"
+  >
+    Install and configure NativeWind for your platform
+  </Card>
+  
+  <Card 
+    title="Quick Start" 
+    icon="rocket" 
+    href="/quickstart"
+  >
+    Build your first styled component in minutes
+  </Card>
+</CardGroup>
+
+## Community and Support
+
+Join the NativeWind community:
+
+- [GitHub Repository](https://github.com/nativewind/nativewind)
+- [Discord Server](https://discord.gg/ypNakAFQ65)
+- [Twitter/X](https://x.com/nativewindcss)
+
+## Looking for Components?
+
+NativeWind is a styling library, not a component library. If you're looking for pre-built components that use NativeWind, check out:
+
+- **[NativewindUI](https://nativewindui.com)**: Multi-platform components with native feel
+- **[React Native Reusables](https://reactnativereusables.com)**: Universal shadcn/ui components
+- **[gluestack](https://gluestack.io)**: Customizable cross-platform components

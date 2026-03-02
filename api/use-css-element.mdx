@@ -1,0 +1,321 @@
+---
+title: 'useCssElement'
+description: 'Create styled React Native components with CSS-based styling'
+---
+
+## Overview
+
+The `useCssElement` hook allows you to create React Native components with CSS-based styling. It's a low-level primitive from `react-native-css` that NativeWind uses internally to apply styles based on CSS classes and enable advanced styling features.
+
+## Import
+
+```tsx
+import { useCssElement } from 'nativewind';
+```
+
+## Type Signature
+
+```typescript
+function useCssElement(
+  Component: React.ComponentType,
+  props: Record<string, any>,
+  ref?: React.Ref<any>
+): React.ReactElement
+```
+
+## Parameters
+
+<ParamField path="Component" type="React.ComponentType" required>
+  The React Native component to wrap with CSS styling capabilities. Can be any valid React Native component like `View`, `Text`, `Pressable`, etc.
+</ParamField>
+
+<ParamField path="props" type="Record<string, any>" required>
+  The props object to pass to the component, including style-related props like `className`, `style`, and any component-specific props.
+</ParamField>
+
+<ParamField path="ref" type="React.Ref<any>">
+  Optional ref to forward to the underlying component. Useful when you need direct access to the component instance.
+</ParamField>
+
+## Return Value
+
+<ResponseField name="element" type="React.ReactElement">
+  A React element with CSS-based styling applied. The element will respond to CSS classes, CSS variables, and other styling features provided by react-native-css.
+</ResponseField>
+
+## Usage
+
+<CodeGroup>
+
+```tsx Basic Usage
+import { View, Text } from 'react-native';
+import { useCssElement } from 'nativewind';
+
+function CustomCard({ children, ...props }) {
+  return useCssElement(
+    View,
+    {
+      className: 'bg-white p-4 rounded-lg shadow-md',
+      ...props,
+    }
+  );
+}
+
+export default function App() {
+  return (
+    <CustomCard>
+      <Text className="text-lg font-bold">Card Title</Text>
+      <Text className="text-gray-600">Card content goes here</Text>
+    </CustomCard>
+  );
+}
+```
+
+```tsx With Ref Forwarding
+import { TextInput, forwardRef } from 'react-native';
+import { useCssElement } from 'nativewind';
+
+const StyledInput = forwardRef((props, ref) => {
+  return useCssElement(
+    TextInput,
+    {
+      className: 'border border-gray-300 rounded px-3 py-2',
+      placeholderTextColor: '#9CA3AF',
+      ...props,
+    },
+    ref
+  );
+});
+
+export default function LoginForm() {
+  const inputRef = useRef(null);
+
+  const focusInput = () => {
+    inputRef.current?.focus();
+  };
+
+  return (
+    <View className="p-4">
+      <StyledInput
+        ref={inputRef}
+        placeholder="Enter your email"
+        className="mb-4"
+      />
+    </View>
+  );
+}
+```
+
+```tsx Dynamic Styling
+import { Pressable, Text } from 'react-native';
+import { useCssElement } from 'nativewind';
+
+function DynamicButton({ variant = 'primary', children, ...props }) {
+  const baseClasses = 'px-6 py-3 rounded-lg';
+  const variantClasses = {
+    primary: 'bg-blue-500 active:bg-blue-600',
+    secondary: 'bg-gray-500 active:bg-gray-600',
+    danger: 'bg-red-500 active:bg-red-600',
+  };
+
+  return useCssElement(
+    Pressable,
+    {
+      className: `${baseClasses} ${variantClasses[variant]}`,
+      ...props,
+    }
+  );
+}
+
+export default function ButtonDemo() {
+  return (
+    <View className="gap-3 p-4">
+      <DynamicButton variant="primary">
+        <Text className="text-white font-semibold">Primary</Text>
+      </DynamicButton>
+      <DynamicButton variant="secondary">
+        <Text className="text-white font-semibold">Secondary</Text>
+      </DynamicButton>
+      <DynamicButton variant="danger">
+        <Text className="text-white font-semibold">Danger</Text>
+      </DynamicButton>
+    </View>
+  );
+}
+```
+
+```tsx Custom Component Wrapper
+import { View, Text, Image } from 'react-native';
+import { useCssElement } from 'nativewind';
+
+function Avatar({ source, size = 'md', name, ...props }) {
+  const sizeClasses = {
+    sm: 'w-8 h-8',
+    md: 'w-12 h-12',
+    lg: 'w-16 h-16',
+    xl: 'w-24 h-24',
+  };
+
+  return useCssElement(
+    View,
+    {
+      className: 'items-center',
+      children: (
+        <>
+          {useCssElement(
+            Image,
+            {
+              source,
+              className: `${sizeClasses[size]} rounded-full`,
+            }
+          )}
+          {name && (
+            <Text className="text-sm text-gray-600 mt-1">{name}</Text>
+          )}
+        </>
+      ),
+      ...props,
+    }
+  );
+}
+
+export default function UserProfile() {
+  return (
+    <View className="p-4">
+      <Avatar
+        source={{ uri: 'https://i.pravatar.cc/300' }}
+        size="lg"
+        name="John Doe"
+      />
+    </View>
+  );
+}
+```
+
+</CodeGroup>
+
+## Advanced Features
+
+### CSS Variables Support
+
+Components created with `useCssElement` automatically support CSS variables:
+
+```tsx
+import { View, Text } from 'react-native';
+import { useCssElement } from 'nativewind';
+
+function ThemedCard({ children }) {
+  return useCssElement(
+    View,
+    {
+      className: 'bg-[var(--card-bg)] p-4 rounded-lg',
+      style: {
+        '--card-bg': '#ffffff',
+      },
+      children,
+    }
+  );
+}
+```
+
+### Responsive Styles
+
+The hook works seamlessly with Tailwind's responsive modifiers:
+
+```tsx
+function ResponsiveContainer({ children }) {
+  return useCssElement(
+    View,
+    {
+      className: 'p-4 sm:p-6 md:p-8 lg:p-12',
+      children,
+    }
+  );
+}
+```
+
+### State-Based Styling
+
+Combine with React state for dynamic styling:
+
+```tsx
+import { useState } from 'react';
+import { Pressable, Text } from 'react-native';
+import { useCssElement } from 'nativewind';
+
+function ToggleButton() {
+  const [isActive, setIsActive] = useState(false);
+
+  return useCssElement(
+    Pressable,
+    {
+      className: isActive
+        ? 'bg-green-500 px-6 py-3 rounded'
+        : 'bg-gray-300 px-6 py-3 rounded',
+      onPress: () => setIsActive(!isActive),
+      children: (
+        <Text className={isActive ? 'text-white' : 'text-gray-700'}>
+          {isActive ? 'Active' : 'Inactive'}
+        </Text>
+      ),
+    }
+  );
+}
+```
+
+## Best Practices
+
+<Note>
+  **When to use `useCssElement`:**
+  
+  - Creating custom component libraries that need CSS styling
+  - Building reusable styled primitives
+  - When you need fine-grained control over component rendering
+  - Wrapping third-party components to add NativeWind support
+</Note>
+
+<Warning>
+  **Performance Consideration:**
+  
+  While `useCssElement` is powerful, for most cases the standard `className` prop on NativeWind-enabled components is more performant and easier to use. Use this hook when you need the additional control it provides.
+</Warning>
+
+### Recommended Patterns
+
+1. **Memoize component wrappers** to avoid unnecessary re-renders:
+
+```tsx
+const StyledView = memo(({ className, ...props }) => {
+  return useCssElement(View, { className, ...props });
+});
+```
+
+2. **Extract reusable styled components** into separate files:
+
+```tsx
+// components/StyledButton.tsx
+export function StyledButton({ variant, ...props }) {
+  return useCssElement(Pressable, {
+    className: getVariantClasses(variant),
+    ...props,
+  });
+}
+```
+
+3. **Combine with TypeScript** for type safety:
+
+```tsx
+interface ButtonProps extends PressableProps {
+  variant?: 'primary' | 'secondary' | 'danger';
+}
+
+const Button: React.FC<ButtonProps> = ({ variant = 'primary', ...props }) => {
+  return useCssElement(Pressable, { className: getClasses(variant), ...props });
+};
+```
+
+## Related
+
+- [styled](/api/styled) - Higher-level API for creating styled components
+- [useUnstableNativeVariable](/api/use-native-variable) - Managing CSS variables
+- [NativeWind Styling](/core-concepts/styling)

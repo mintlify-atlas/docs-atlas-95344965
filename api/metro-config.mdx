@@ -1,0 +1,180 @@
+---
+title: 'Metro Configuration'
+description: 'Configure Metro bundler with NativeWind support using withNativewind'
+---
+
+## Overview
+
+The `withNativewind` function configures your Metro bundler to support NativeWind styling. This is a required step for integrating NativeWind into your React Native application.
+
+## Installation
+
+The Metro configuration is exported from the `nativewind/metro` package:
+
+```javascript
+import { withNativewind } from 'nativewind/metro';
+```
+
+## Function Signature
+
+```typescript
+function withNativewind<T extends MetroConfig | (() => Promise<MetroConfig>)>(
+  config: T,
+  options?: WithReactNativeCSSOptions
+): T
+```
+
+### Parameters
+
+<ParamField path="config" type="MetroConfig | (() => Promise<MetroConfig>)" required>
+  Your Metro configuration object or a function that returns a Promise resolving to a Metro configuration. This can be obtained from `@expo/metro-config` or other Metro configuration sources.
+</ParamField>
+
+<ParamField path="options" type="WithReactNativeCSSOptions">
+  Optional configuration options for customizing NativeWind behavior.
+
+  <Expandable title="properties">
+    <ParamField path="globalClassNamePolyfill" type="boolean" default="true">
+      Enables global className support across all React Native components. NativeWind sets this to `true` by default.
+    </ParamField>
+
+    <ParamField path="typescriptEnvPath" type="string" default="nativewind-env.d.ts">
+      Path to the TypeScript environment file that NativeWind generates for type definitions. Defaults to `"nativewind-env.d.ts"` in your project root.
+    </ParamField>
+
+    <ParamField path="disableTypeScriptGeneration" type="boolean" default="false">
+      Disables automatic TypeScript definition file generation. Useful if you're managing types through `compilerOptions.types` in your `tsconfig.json`.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### Returns
+
+<ResponseField name="config" type="T">
+  Returns the enhanced Metro configuration with NativeWind transformations applied. The return type matches the input type, preserving type safety.
+</ResponseField>
+
+## Usage
+
+### Basic Setup with Expo
+
+```javascript metro.config.js
+const { getDefaultConfig } = require('expo/metro-config');
+const { withNativewind } = require('nativewind/metro');
+
+const config = getDefaultConfig(__dirname);
+
+module.exports = withNativewind(config);
+```
+
+### With Custom Options
+
+```javascript metro.config.js
+const { getDefaultConfig } = require('expo/metro-config');
+const { withNativewind } = require('nativewind/metro');
+
+const config = getDefaultConfig(__dirname);
+
+module.exports = withNativewind(config, {
+  disableTypeScriptGeneration: true,
+  typescriptEnvPath: 'src/types/nativewind.d.ts',
+});
+```
+
+### With Async Configuration
+
+```javascript metro.config.js
+const { getDefaultConfig } = require('expo/metro-config');
+const { withNativewind } = require('nativewind/metro');
+
+const getConfig = async () => {
+  const config = getDefaultConfig(__dirname);
+  // Additional async configuration
+  return config;
+};
+
+module.exports = withNativewind(getConfig);
+```
+
+### ESM Syntax
+
+```javascript metro.config.js
+import { getDefaultConfig } from 'expo/metro-config';
+import { withNativewind } from 'nativewind/metro';
+
+const config = getDefaultConfig(import.meta.dirname);
+
+export default withNativewind(config);
+```
+
+## TypeScript Support
+
+<Note>
+  By default, NativeWind generates a `nativewind-env.d.ts` file in your project root. This file provides TypeScript definitions for the `className` prop on React Native components.
+</Note>
+
+To use the generated types, ensure your `tsconfig.json` includes the file:
+
+```json tsconfig.json
+{
+  "compilerOptions": {
+    "types": ["nativewind-env"]
+  }
+}
+```
+
+If you prefer to manage types manually, disable automatic generation:
+
+```javascript metro.config.js
+module.exports = withNativewind(config, {
+  disableTypeScriptGeneration: true,
+});
+```
+
+## How It Works
+
+Under the hood, `withNativewind` wraps the `withReactNativeCSS` function from `react-native-css/metro` with NativeWind-specific defaults:
+
+- Enables global `className` polyfill for all components
+- Sets up TypeScript environment file generation
+- Configures CSS processing for React Native
+
+The function preserves your original Metro configuration while adding the necessary transformers and resolvers for NativeWind to function.
+
+## Legacy API
+
+<Warning>
+  The `withNativeWind` export (with capital W) is deprecated. Use `withNativewind` (lowercase 'w') instead.
+</Warning>
+
+```javascript
+// Deprecated
+const { withNativeWind } = require('nativewind/metro');
+
+// Recommended
+const { withNativewind } = require('nativewind/metro');
+```
+
+Both exports currently work identically, but `withNativeWind` will be removed in a future version.
+
+## Troubleshooting
+
+### Metro bundler not picking up styles
+
+Ensure you've cleared the Metro cache:
+
+```bash
+npx expo start --clear
+# or
+npx react-native start --reset-cache
+```
+
+### TypeScript errors with className
+
+Verify that the `nativewind-env.d.ts` file exists and is included in your TypeScript configuration. You may need to restart your TypeScript server in your editor.
+
+## Related
+
+- [Babel Configuration](/api/babel-config) - Configure Babel for NativeWind
+- [Tailwind Plugin](/api/tailwind-plugin) - Configure Tailwind CSS plugin
+- [Installation Guide](/guides/configuration) - Complete setup guide

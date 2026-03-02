@@ -1,0 +1,264 @@
+---
+title: 'styled'
+description: 'Create styled React Native components with NativeWind class support'
+---
+
+## Overview
+
+The `styled` function creates wrapped versions of React Native components that support NativeWind's `className` prop. This is the primary way to apply Tailwind CSS classes to components in NativeWind.
+
+## Import
+
+```tsx
+import { styled } from 'nativewind';
+```
+
+## Basic Usage
+
+<CodeGroup>
+
+```tsx Standard Components
+import { View, Text } from 'react-native';
+import { styled } from 'nativewind';
+
+const StyledView = styled(View);
+const StyledText = styled(Text);
+
+export default function App() {
+  return (
+    <StyledView className="flex-1 items-center justify-center bg-white">
+      <StyledText className="text-2xl font-bold text-blue-500">
+        Hello NativeWind
+      </StyledText>
+    </StyledView>
+  );
+}
+```
+
+```tsx Custom Components
+import { styled } from 'nativewind';
+import { Pressable } from 'react-native';
+
+const StyledPressable = styled(Pressable);
+
+function Button({ children, onPress }) {
+  return (
+    <StyledPressable 
+      className="bg-blue-500 px-4 py-2 rounded-lg active:bg-blue-600"
+      onPress={onPress}
+    >
+      {children}
+    </StyledPressable>
+  );
+}
+```
+
+```tsx With TypeScript
+import { View, Text, ViewProps } from 'react-native';
+import { styled } from 'nativewind';
+
+const StyledView = styled(View);
+const StyledText = styled(Text);
+
+type CardProps = ViewProps & {
+  title: string;
+  description: string;
+};
+
+export function Card({ title, description, ...props }: CardProps) {
+  return (
+    <StyledView className="p-4 bg-white rounded-lg shadow-md" {...props}>
+      <StyledText className="text-lg font-semibold">{title}</StyledText>
+      <StyledText className="text-gray-600 mt-2">{description}</StyledText>
+    </StyledView>
+  );
+}
+```
+
+</CodeGroup>
+
+## Signature
+
+<ParamField path="component" type="React.ComponentType<T>" required>
+  The React Native component to wrap with NativeWind styling capabilities.
+</ParamField>
+
+<ResponseField name="StyledComponent" type="React.ComponentType<T & { className?: string }>">
+  A new component that accepts all original props plus a `className` prop for Tailwind CSS classes.
+</ResponseField>
+
+## Advanced Usage
+
+### Conditional Styling
+
+```tsx
+import { styled } from 'nativewind';
+import { View, Text } from 'react-native';
+
+const StyledView = styled(View);
+const StyledText = styled(Text);
+
+function Alert({ type, message }) {
+  const baseClasses = "p-4 rounded-lg";
+  const typeClasses = {
+    success: "bg-green-100 border-green-500",
+    error: "bg-red-100 border-red-500",
+    warning: "bg-yellow-100 border-yellow-500",
+  }[type];
+
+  return (
+    <StyledView className={`${baseClasses} ${typeClasses}`}>
+      <StyledText className="font-medium">{message}</StyledText>
+    </StyledView>
+  );
+}
+```
+
+### Responsive Design
+
+```tsx
+import { styled } from 'nativewind';
+import { View, Text } from 'react-native';
+
+const StyledView = styled(View);
+const StyledText = styled(Text);
+
+function ResponsiveCard() {
+  return (
+    <StyledView className="p-4 sm:p-6 md:p-8 bg-white rounded-lg">
+      <StyledText className="text-base sm:text-lg md:text-xl font-semibold">
+        Responsive Card
+      </StyledText>
+    </StyledView>
+  );
+}
+```
+
+### Dark Mode Support
+
+```tsx
+import { styled } from 'nativewind';
+import { View, Text } from 'react-native';
+
+const StyledView = styled(View);
+const StyledText = styled(Text);
+
+function ThemedCard() {
+  return (
+    <StyledView className="bg-white dark:bg-gray-800 p-4 rounded-lg">
+      <StyledText className="text-gray-900 dark:text-white font-semibold">
+        Themed Content
+      </StyledText>
+      <StyledText className="text-gray-600 dark:text-gray-300 mt-2">
+        This card adapts to light and dark modes
+      </StyledText>
+    </StyledView>
+  );
+}
+```
+
+### Platform-Specific Styles
+
+```tsx
+import { styled } from 'nativewind';
+import { View, Text } from 'react-native';
+
+const StyledView = styled(View);
+const StyledText = styled(Text);
+
+function PlatformCard() {
+  return (
+    <StyledView className="p-4 ios:shadow-lg android:elevation-4 bg-white rounded-lg">
+      <StyledText className="text-lg font-semibold">
+        Platform-Specific Styling
+      </StyledText>
+    </StyledView>
+  );
+}
+```
+
+## Best Practices
+
+<Note>
+  **Performance Tip**: Create styled components outside of render functions to avoid unnecessary re-creations:
+
+  ```tsx
+  // Good - component created once
+  const StyledView = styled(View);
+
+  function MyComponent() {
+    return <StyledView className="flex-1" />;
+  }
+
+  // Bad - component recreated on every render
+  function MyComponent() {
+    const StyledView = styled(View);
+    return <StyledView className="flex-1" />;
+  }
+  ```
+</Note>
+
+<Warning>
+  The `styled` function wraps components from `react-native-css`. Ensure you have `react-native-css` installed as a peer dependency:
+
+  ```bash
+  npm install react-native-css
+  ```
+</Warning>
+
+## Common Patterns
+
+### Creating Reusable Styled Components
+
+```tsx
+// components/styled.tsx
+import { styled } from 'nativewind';
+import { View, Text, Pressable, Image, ScrollView } from 'react-native';
+
+export const StyledView = styled(View);
+export const StyledText = styled(Text);
+export const StyledPressable = styled(Pressable);
+export const StyledImage = styled(Image);
+export const StyledScrollView = styled(ScrollView);
+```
+
+Then import and use throughout your app:
+
+```tsx
+import { StyledView, StyledText } from './components/styled';
+
+function MyScreen() {
+  return (
+    <StyledView className="flex-1 bg-gray-100">
+      <StyledText className="text-xl font-bold">My Screen</StyledText>
+    </StyledView>
+  );
+}
+```
+
+### Combining with Native Props
+
+```tsx
+import { styled } from 'nativewind';
+import { ScrollView } from 'react-native';
+
+const StyledScrollView = styled(ScrollView);
+
+function ScrollableContent() {
+  return (
+    <StyledScrollView
+      className="flex-1 bg-white"
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{ paddingBottom: 20 }}
+    >
+      {/* Content */}
+    </StyledScrollView>
+  );
+}
+```
+
+## Related
+
+- [VariableContextProvider](/api/variable-context-provider) - Provide CSS variables to styled components
+- [useCssElement](/api/use-css-element) - Hook for accessing CSS element properties
+- [useUnstableNativeVariable](/api/use-native-variable) - Hook for accessing CSS variables

@@ -1,0 +1,435 @@
+---
+title: 'useUnstableNativeVariable'
+description: 'Hook for reading and managing CSS variables in React Native'
+---
+
+<Warning>
+  This API is marked as unstable and may change in future versions. Use with caution in production code.
+</Warning>
+
+## Overview
+
+The `useUnstableNativeVariable` hook provides access to CSS custom properties (CSS variables) in React Native. It allows you to read, set, and react to changes in CSS variables defined in your components or globally in your application.
+
+## Import
+
+```tsx
+import { useUnstableNativeVariable } from 'nativewind';
+```
+
+## Type Signature
+
+```typescript
+function useUnstableNativeVariable(
+  variableName: string,
+  defaultValue?: string | number
+): [value: string | number | undefined, setValue: (newValue: string | number) => void]
+```
+
+## Parameters
+
+<ParamField path="variableName" type="string" required>
+  The name of the CSS variable to access. Should be provided with or without the `--` prefix (both `--theme-color` and `theme-color` work).
+</ParamField>
+
+<ParamField path="defaultValue" type="string | number">
+  Optional default value to use if the variable is not defined. Can be a string (like `'#ffffff'`) or a number (like `16`).
+</ParamField>
+
+## Return Value
+
+Returns a tuple similar to React's `useState`:
+
+<ResponseField name="value" type="string | number | undefined">
+  The current value of the CSS variable. Returns `undefined` if the variable is not set and no default is provided.
+</ResponseField>
+
+<ResponseField name="setValue" type="(newValue: string | number) => void">
+  Function to update the CSS variable value. The new value will be propagated to all components that reference this variable.
+</ResponseField>
+
+## Usage
+
+<CodeGroup>
+
+```tsx Basic Usage
+import { View, Text } from 'react-native';
+import { useUnstableNativeVariable } from 'nativewind';
+
+export default function ThemedCard() {
+  const [primaryColor] = useUnstableNativeVariable('--primary-color', '#3B82F6');
+
+  return (
+    <View className="p-4 rounded-lg" style={{ backgroundColor: primaryColor }}>
+      <Text className="text-white text-lg">Themed Content</Text>
+    </View>
+  );
+}
+```
+
+```tsx Dynamic Theme Switching
+import { View, Text, Pressable } from 'react-native';
+import { useUnstableNativeVariable } from 'nativewind';
+
+export default function ThemeController() {
+  const [primaryColor, setPrimaryColor] = useUnstableNativeVariable(
+    '--primary-color',
+    '#3B82F6'
+  );
+  const [secondaryColor, setSecondaryColor] = useUnstableNativeVariable(
+    '--secondary-color',
+    '#8B5CF6'
+  );
+
+  const themes = [
+    { name: 'Blue', primary: '#3B82F6', secondary: '#8B5CF6' },
+    { name: 'Green', primary: '#10B981', secondary: '#34D399' },
+    { name: 'Red', primary: '#EF4444', secondary: '#F87171' },
+  ];
+
+  const applyTheme = (theme) => {
+    setPrimaryColor(theme.primary);
+    setSecondaryColor(theme.secondary);
+  };
+
+  return (
+    <View className="p-4">
+      <View 
+        className="p-6 rounded-lg mb-4"
+        style={{ backgroundColor: primaryColor }}
+      >
+        <Text className="text-white text-xl font-bold">Primary Color</Text>
+      </View>
+      
+      <View 
+        className="p-6 rounded-lg mb-4"
+        style={{ backgroundColor: secondaryColor }}
+      >
+        <Text className="text-white text-xl font-bold">Secondary Color</Text>
+      </View>
+
+      <View className="gap-2">
+        {themes.map((theme) => (
+          <Pressable
+            key={theme.name}
+            onPress={() => applyTheme(theme)}
+            className="bg-gray-200 p-3 rounded"
+          >
+            <Text className="text-center font-semibold">{theme.name} Theme</Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+```
+
+```tsx Responsive Font Sizes
+import { View, Text, Pressable } from 'react-native';
+import { useUnstableNativeVariable } from 'nativewind';
+
+export default function FontSizeController() {
+  const [baseFontSize, setBaseFontSize] = useUnstableNativeVariable(
+    '--base-font-size',
+    16
+  );
+
+  const increaseFontSize = () => {
+    setBaseFontSize(Number(baseFontSize) + 2);
+  };
+
+  const decreaseFontSize = () => {
+    setBaseFontSize(Math.max(12, Number(baseFontSize) - 2));
+  };
+
+  return (
+    <View className="p-4">
+      <Text style={{ fontSize: baseFontSize }} className="mb-4">
+        This text size is controlled by a CSS variable.
+        Current size: {baseFontSize}px
+      </Text>
+
+      <View className="flex-row gap-2">
+        <Pressable
+          onPress={decreaseFontSize}
+          className="bg-red-500 px-4 py-2 rounded flex-1"
+        >
+          <Text className="text-white text-center">Decrease</Text>
+        </Pressable>
+        <Pressable
+          onPress={increaseFontSize}
+          className="bg-green-500 px-4 py-2 rounded flex-1"
+        >
+          <Text className="text-white text-center">Increase</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+```
+
+```tsx Global Theme Provider
+import { createContext, useContext, ReactNode } from 'react';
+import { View, Text, Pressable } from 'react-native';
+import { useUnstableNativeVariable } from 'nativewind';
+
+const ThemeContext = createContext(null);
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [accentColor, setAccentColor] = useUnstableNativeVariable(
+    '--accent-color',
+    '#3B82F6'
+  );
+  const [spacing, setSpacing] = useUnstableNativeVariable(
+    '--spacing-unit',
+    8
+  );
+
+  return (
+    <ThemeContext.Provider
+      value={{
+        accentColor,
+        setAccentColor,
+        spacing,
+        setSpacing,
+      }}
+    >
+      {children}
+    </ThemeContext.Provider>
+  );
+}
+
+export function useTheme() {
+  const context = useContext(ThemeContext);
+  if (!context) {
+    throw new Error('useTheme must be used within ThemeProvider');
+  }
+  return context;
+}
+
+// Usage in component
+function ThemedButton({ children }) {
+  const { accentColor } = useTheme();
+
+  return (
+    <Pressable
+      className="px-6 py-3 rounded-lg"
+      style={{ backgroundColor: accentColor }}
+    >
+      <Text className="text-white font-semibold">{children}</Text>
+    </Pressable>
+  );
+}
+```
+
+</CodeGroup>
+
+## Advanced Patterns
+
+### Using with Tailwind Classes
+
+Combine CSS variables with Tailwind's `var()` function:
+
+```tsx
+import { View, Text } from 'react-native';
+import { useUnstableNativeVariable } from 'nativewind';
+
+export default function ThemedComponent() {
+  const [brandColor, setBrandColor] = useUnstableNativeVariable(
+    '--brand-color',
+    '#3B82F6'
+  );
+
+  return (
+    <View
+      className="p-4 rounded-lg"
+      style={{ '--brand-color': brandColor }}
+    >
+      <Text className="text-[var(--brand-color)] text-xl font-bold">
+        Brand Colored Text
+      </Text>
+      <View className="bg-[var(--brand-color)] h-1 w-full mt-2" />
+    </View>
+  );
+}
+```
+
+### Animated Transitions
+
+Use CSS variables with animations for smooth transitions:
+
+```tsx
+import { useEffect } from 'react';
+import { View, Pressable } from 'react-native';
+import { useUnstableNativeVariable } from 'nativewind';
+
+export default function AnimatedTheme() {
+  const [hue, setHue] = useUnstableNativeVariable('--theme-hue', 200);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setHue((prev) => ((Number(prev) + 1) % 360));
+    }, 50);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <View
+      className="flex-1 items-center justify-center transition-colors duration-300"
+      style={{
+        backgroundColor: `hsl(${hue}, 70%, 50%)`,
+      }}
+    />
+  );
+}
+```
+
+### Sharing Variables Across Components
+
+```tsx
+import { View, Text } from 'react-native';
+import { useUnstableNativeVariable } from 'nativewind';
+
+function Header() {
+  const [headerHeight] = useUnstableNativeVariable('--header-height', 64);
+
+  return (
+    <View 
+      className="bg-blue-500 items-center justify-center"
+      style={{ height: headerHeight }}
+    >
+      <Text className="text-white text-lg font-bold">Header</Text>
+    </View>
+  );
+}
+
+function Content() {
+  const [headerHeight] = useUnstableNativeVariable('--header-height', 64);
+
+  return (
+    <View
+      className="flex-1 bg-gray-100"
+      style={{ marginTop: headerHeight }}
+    >
+      <Text className="p-4">Content starts below header</Text>
+    </View>
+  );
+}
+
+export default function App() {
+  const [headerHeight, setHeaderHeight] = useUnstableNativeVariable(
+    '--header-height',
+    64
+  );
+
+  return (
+    <View className="flex-1">
+      <Header />
+      <Content />
+    </View>
+  );
+}
+```
+
+## Best Practices
+
+<Note>
+  **Recommended use cases:**
+  
+  - Managing global theme values (colors, spacing, fonts)
+  - Creating dynamic, user-customizable themes
+  - Sharing design tokens across components
+  - Building design systems with consistent variables
+</Note>
+
+<Warning>
+  **Important considerations:**
+  
+  - This API is marked as unstable and may change
+  - Avoid excessive updates as they can impact performance
+  - Consider using React Context for complex theme management
+  - CSS variable names are case-sensitive
+</Warning>
+
+### Naming Conventions
+
+Follow consistent naming patterns for CSS variables:
+
+```tsx
+// Good: Semantic, hierarchical naming
+'--color-primary'
+'--color-primary-dark'
+'--spacing-base'
+'--spacing-large'
+'--font-size-heading'
+
+// Avoid: Generic or unclear names
+'--color1'
+'--size'
+'--x'
+```
+
+### Performance Tips
+
+1. **Memoize variable updates** when they depend on calculations:
+
+```tsx
+const updateTheme = useCallback((newColor) => {
+  setThemeColor(newColor);
+}, [setThemeColor]);
+```
+
+2. **Batch updates** when changing multiple variables:
+
+```tsx
+const applyTheme = (theme) => {
+  // Updates are batched in React
+  setPrimaryColor(theme.primary);
+  setSecondaryColor(theme.secondary);
+  setAccentColor(theme.accent);
+};
+```
+
+3. **Use default values** to avoid undefined checks:
+
+```tsx
+// With default
+const [color] = useUnstableNativeVariable('--color', '#000000');
+
+// Without default - requires checks
+const [color] = useUnstableNativeVariable('--color');
+const safeColor = color ?? '#000000';
+```
+
+## Migration Considerations
+
+<Warning>
+  Since this API is unstable, plan for potential changes:
+  
+  - Encapsulate usage in custom hooks or utilities
+  - Document all CSS variable usage in your codebase
+  - Monitor NativeWind release notes for API changes
+  - Consider alternative approaches for critical features
+</Warning>
+
+### Abstraction Layer
+
+Create a stable abstraction over the unstable API:
+
+```tsx
+// hooks/useThemeVariable.ts
+import { useUnstableNativeVariable } from 'nativewind';
+
+export function useThemeVariable(name: string, defaultValue?: any) {
+  return useUnstableNativeVariable(name, defaultValue);
+}
+
+// If the API changes, update only this file
+```
+
+## Related
+
+- [VariableContextProvider](/api/variable-context-provider) - Provider for CSS variable context
+- [useCssElement](/api/use-css-element) - Create styled components
+- [CSS Variables in Tailwind](https://tailwindcss.com/docs/customizing-colors#using-css-variables)
