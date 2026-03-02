@@ -1,0 +1,121 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "NativeWind",
+  "projectDescription": "Use Tailwind CSS in your cross-platform React Native applications with build-time style processing and minimal runtime overhead.",
+  "theme": "palm",
+  "primaryColor": "#38bdf8",
+  "lightColor": "#7dd3fc",
+  "darkColor": "#0ea5e9",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "core-concepts/styling",
+              "core-concepts/theming",
+              "core-concepts/dark-mode",
+              "core-concepts/responsive-design"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/configuration",
+              "guides/typescript",
+              "guides/migration",
+              "guides/custom-styles",
+              "guides/troubleshooting"
+            ]
+          },
+          {
+            "group": "Customization",
+            "pages": [
+              "customization/tailwind-config",
+              "customization/css-variables",
+              "customization/animations",
+              "customization/plugins"
+            ]
+          },
+          {
+            "group": "Platform Support",
+            "pages": [
+              "platforms/overview",
+              "platforms/expo",
+              "platforms/react-native-cli",
+              "platforms/web"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Components",
+            "pages": [
+              "api/styled",
+              "api/variable-context-provider"
+            ]
+          },
+          {
+            "group": "Hooks",
+            "pages": [
+              "api/use-color-scheme",
+              "api/use-css-element",
+              "api/use-native-variable"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "api/metro-config",
+              "api/babel-config",
+              "api/tailwind-plugin"
+            ]
+          },
+          {
+            "group": "Utilities",
+            "pages": [
+              "api/stylesheet",
+              "api/vars"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Tailwind CSS utilities in React Native",
+    "Build-time style processing with minimal runtime",
+    "CSS Variables and custom properties",
+    "Dark mode and responsive design support",
+    "Animations and transitions",
+    "Container queries",
+    "Pseudo classes (hover/focus/active)",
+    "Parent state modifiers with group syntax",
+    "Cross-platform support (iOS/Android/Web)",
+    "Metro and Babel integration"
+  ],
+  "publicApiSurface": [
+    "styled",
+    "useCssElement",
+    "useUnstableNativeVariable",
+    "useColorScheme",
+    "vars",
+    "VariableContextProvider",
+    "withNativewind",
+    "withNativeWind",
+    "nativewind (Tailwind plugin)"
+  ]
+}
